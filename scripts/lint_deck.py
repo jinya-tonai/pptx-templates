@@ -114,6 +114,16 @@ def lint(deck):
                                 "文字を小さくせず分割か型変更を検討")
         if tid == "table" and len(slide.get("rows", [])) > 8:
             warnings.append(f"p.{idx} [table] 行数が{len(slide['rows'])}行（8行までが目安）")
+    # 同じリード文を別ページで使い回さない（縦読みで話が進まない）
+    seen = {}
+    for idx, slide in enumerate(slides, start=1):
+        title = slide.get("title", "").strip()
+        if not title:
+            continue
+        if title in seen:
+            warnings.append(f"p.{idx} リード文がp.{seen[title]}と同じ。ページごとに主張を変える")
+        else:
+            seen[title] = idx
     # 同じ型を3枚以上続けない
     run = 1
     for i in range(1, len(slides)):
