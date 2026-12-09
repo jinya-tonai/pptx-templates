@@ -1,5 +1,5 @@
 {
- "version": "0.9.0",
+ "version": "0.9.1",
  "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全114種レンダラー実装済み（自由描画・コンサル任意機能含む）。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
  "canvas": {
   "ratio": "16:9",
@@ -1838,6 +1838,69 @@
     "unit": "任意",
     "highlight": "任意 強調する項目（0始まり）",
     "source": "必須"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "mid_term_plan",
+   "name": "中期経営計画概要",
+   "category": "IR",
+   "use_when": "計画期間・数値目標と戦略の柱を1枚で",
+   "slots": {
+    "title": "必須",
+    "period": "必須（例:2026〜2028年度）",
+    "targets": "{value,label}[] 最大4件",
+    "pillars": "{head,body}[] 最大4件"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "cash_allocation",
+   "name": "キャッシュアロケーション",
+   "category": "IR",
+   "use_when": "原資と配分先を対の横棒で",
+   "slots": {
+    "title": "必須",
+    "sources": "{label,value}[] 最大5件",
+    "uses": "{label,value}[] 最大5件",
+    "unit": "任意",
+    "source": "必須"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "value_creation",
+   "name": "価値創造プロセス",
+   "category": "IR",
+   "use_when": "インプット→事業活動→アウトプット→アウトカム",
+   "slots": {
+    "title": "必須",
+    "stages": "{head,items[]} 4件"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "materiality",
+   "name": "マテリアリティ",
+   "category": "IR",
+   "use_when": "重要課題リストと自社×社会の2軸マップ",
+   "slots": {
+    "title": "必須",
+    "items": "{head,body?,x,y}[] 最大6件（x,yは0〜1）",
+    "axis_x": "任意",
+    "axis_y": "任意"
    },
    "sources": [
     "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
