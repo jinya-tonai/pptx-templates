@@ -5,8 +5,12 @@
 終了コード: エラーがあれば1、警告のみなら0。
 """
 import json
+import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from deck_spec import validate_deck  # noqa: E402
 
 # リード文で避ける表現（指摘メモ）
 LEAD_NG = ["下記に示す", "以下の通り", "整理しました", "について", "に関して", "ついては"]
@@ -131,6 +135,10 @@ def lint(deck):
         if run == 3:
             warnings.append(f"p.{i + 1} 同じ型（{slides[i].get('template')}）が3枚続いている。"
                             "中身の違いに合わせて見せ方を変える")
+    # コンサル任意機能（データ台帳・監査・Compile・Deep・構図）
+    advanced_errors, advanced_warnings = validate_deck(deck)
+    errors.extend(advanced_errors)
+    warnings.extend(advanced_warnings)
     return errors, warnings, titles
 
 

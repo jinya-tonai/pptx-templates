@@ -6,7 +6,9 @@
       伏せ字・プレースホルダーの残り / 禁止語（顧客名・社内語など）
 終了コード: エラーがあれば1、警告のみなら0。
 """
+import glob
 import math
+import os
 import re
 import sys
 
@@ -16,10 +18,66 @@ from pptx.util import Emu
 PLACEHOLDER = re.compile(r"(Text \d+|ラベル ?\d+|パーツ\d+|Lorem|TODO|XXX|◯◯|○○|画像挿入予定)")
 
 
-def est_lines(text, width_in, size_pt):
-    """全角換算で折り返し行数を見積もる"""
+_FONT_CACHE = {}
+
+
+def _font(size_pt, bold=False):
+    """実フォントがあればPillowで測る。無ければNone（従来見積もりへ戻す）。"""
+    key = (round(size_pt * 4), bold)
+    if key in _FONT_CACHE:
+        return _FONT_CACHE[key]
+    try:
+        from PIL import ImageFont
+    except ImportError:
+        _FONT_CACHE[key] = None
+        return None
+    patterns = [
+        "/usr/share/fonts/**/NotoSansCJK-Bold.ttc" if bold else
+        "/usr/share/fonts/**/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/**/NotoSansJP*.otf",
+        "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc" if bold else
+        "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc",
+        "C:/Windows/Fonts/YuGothB.ttc" if bold else "C:/Windows/Fonts/YuGothM.ttc",
+        "C:/Windows/Fonts/meiryob.ttc" if bold else "C:/Windows/Fonts/meiryo.ttc",
+    ]
+    font = None
+    for pattern in patterns:
+        for path in glob.glob(pattern, recursive=True):
+            try:
+                # TTCは日本語面を選ぶ。失敗したら先頭面で測る。
+                font = ImageFont.truetype(path, size=max(8, int(size_pt * 4)), index=0)
+                break
+            except Exception:
+                continue
+        if font:
+            break
+    _FONT_CACHE[key] = font
+    return font
+
+
+def est_lines(text, width_in, size_pt, bold=False):
+    """実フォント幅（あれば）または全角換算で折り返し行数を見積もる。"""
     if not text:
         return 0
+    font = _font(size_pt, bold)
+    if font:
+        max_px = max(width_in * 72 * 4, 1)
+        lines = 0
+        for para in text.split("\n"):
+            if not para:
+                lines += 1
+                continue
+            current = ""
+            count = 1
+            for char in para:
+                trial = current + char
+                if current and font.getlength(trial) > max_px:
+                    count += 1
+                    current = char
+                else:
+                    current = trial
+            lines += count
+        return lines
     char_w = size_pt / 72  # 全角1文字の幅（inch）
     per_line = max(int(width_in / char_w), 1)
     lines = 0
@@ -61,10 +119,17 @@ def check(path, forbid=()):
                      for r in p.runs if r.font.size]
             if sizes:
                 size = max(sizes)
-                need = est_lines(text, w - 0.15, size) * size * 1.25 / 72
+                bold = any(r.font.bold for p in shape.text_frame.paragraphs for r in p.runs)
+                need = est_lines(text, w - 0.15, size, bold) * size * 1.25 / 72
                 if need > h + 0.12:
+                    cut = max(1, int(len(text) * (1 - h / need)))
                     warnings.append(f"p.{idx} 文字が枠からあふれる見込み"
-                                    f"「{text[:24]}…」必要{need:.1f}in / 枠{h:.1f}in")
+                                    f"「{text[:24]}…」必要{need:.1f}in / 枠{h:.1f}in"
+                                    f"（約{cut}字削るか分割する）")
+                # 注・出所・ページ番号らしい小さい文字は許す。本文級の長文だけ警告。
+                if min(sizes) < 10 and len(text) >= 24:
+                    warnings.append(f"p.{idx} 本文級の文字が{min(sizes):g}ptまで小さい"
+                                    f"「{text[:24]}…」。削るか分割する")
         if not texts:
             warnings.append(f"p.{idx} 文字のないスライド")
     return errors, warnings

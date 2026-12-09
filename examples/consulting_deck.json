@@ -1,0 +1,728 @@
+{
+  "compile": {
+    "check": {
+      "critical_units": 2,
+      "notes": "条件と閾値を保持",
+      "preserved": true
+    },
+    "corrections": [],
+    "units": [
+      {
+        "critical": true,
+        "id": "u1",
+        "slide_ids": [
+          "initiative",
+          "next"
+        ],
+        "source_loc": "元メモ結論",
+        "text": "既存顧客の未導入層へ段階導入する",
+        "type": "recommendation"
+      },
+      {
+        "critical": true,
+        "id": "u2",
+        "slide_ids": [
+          "model"
+        ],
+        "source_loc": "元メモ前提",
+        "text": "導入率12%を下回ると効果が薄い",
+        "type": "threshold"
+      }
+    ],
+    "untraceable": [],
+    "variant": "restyle"
+  },
+  "data_points": [
+    {
+      "excerpt": "対象顧客は12,000社",
+      "id": "customers",
+      "label": "対象顧客数",
+      "locator": "サンプル表A1",
+      "period": "2026年",
+      "source_id": "sample",
+      "unit": "社",
+      "used_in": "計算ブリッジ",
+      "value": 12000
+    },
+    {
+      "excerpt": "想定導入率は18%",
+      "id": "adoption",
+      "label": "想定導入率",
+      "locator": "サンプル表A2",
+      "period": "導入後1年",
+      "range": {
+        "basis": "試行結果で更新",
+        "high": 0.24,
+        "low": 0.12
+      },
+      "source_id": "sample",
+      "unit": "%",
+      "used_in": "計算ブリッジ",
+      "value": 0.18
+    },
+    {
+      "excerpt": "年間単価は30,000円",
+      "id": "price",
+      "label": "年間単価",
+      "locator": "サンプル表A3",
+      "period": "年額",
+      "range": {
+        "basis": "価格帯の上下",
+        "high": 35000,
+        "low": 25000
+      },
+      "source_id": "sample",
+      "unit": "円",
+      "used_in": "計算ブリッジ",
+      "value": 30000
+    },
+    {
+      "assumptions": [
+        "導入率は試行前前提",
+        "解約と値引きは含まない"
+      ],
+      "calc": "customers * adoption * price / 100000000",
+      "decimals": 2,
+      "derived_from": [
+        "customers",
+        "adoption",
+        "price"
+      ],
+      "estimate": true,
+      "formula": "対象顧客数 × 導入率 × 年間単価 ÷ 1億円",
+      "id": "uplift",
+      "label": "年間売上増",
+      "period": "導入後1年",
+      "source_id": "sample",
+      "unit": "億円",
+      "used_in": "要約・計算ブリッジ",
+      "value": 0.648,
+      "locator": "サンプル表A1〜A3から計算"
+    },
+    {
+      "excerpt": "満足度は82%",
+      "id": "satisfaction",
+      "label": "満足度",
+      "locator": "サンプル表B1",
+      "period": "2026年調査",
+      "source_id": "sample",
+      "unit": "%",
+      "used_in": "調査",
+      "value": 82
+    }
+  ],
+  "decision_audit": {
+    "alternatives": [
+      {
+        "option": "全顧客へ一斉導入する",
+        "slide_ids": [
+          "initiative"
+        ],
+        "triage": "body",
+        "verdict": "rejected",
+        "why": "支援負荷が先に膨らむ"
+      }
+    ],
+    "cases": {
+      "base": "導入率18%で進める",
+      "holds_in_stress": true,
+      "slide_ids": [
+        "model"
+      ],
+      "stress": "導入率12%でも試行範囲なら継続可"
+    },
+    "constraints": [
+      {
+        "effect": "段階導入を前提にした",
+        "item": "初期投資の上限",
+        "reflected": true,
+        "slide_ids": [
+          "initiative"
+        ]
+      }
+    ],
+    "failure_threshold": {
+      "driver": "導入率",
+      "range": "低位から高位まで感度で確認",
+      "slide_ids": [
+        "model"
+      ],
+      "threshold": "12%を下回ると効果が薄い",
+      "triage": "body"
+    },
+    "gates": [
+      {
+        "metric": "試行顧客の利用率",
+        "response": "拡大を止めて対象を絞る",
+        "slide_ids": [
+          "next"
+        ],
+        "threshold": "30%未満",
+        "when": "90日後"
+      },
+      {
+        "metric": "支援問い合わせ率",
+        "response": "導入速度を落とす",
+        "slide_ids": [
+          "next"
+        ],
+        "threshold": "想定の1.5倍超",
+        "when": "月次"
+      }
+    ]
+  },
+  "footer": "コンサル任意機能サンプル（数値は説明用の架空データ）",
+  "mode": "consulting",
+  "slides": [
+    {
+      "id": "cover",
+      "meta": "2026-12-09　数値は説明用の架空データ",
+      "subtitle": "コンサル任意機能のサンプル",
+      "template": "cover",
+      "title": "既存顧客から伸ばす"
+    },
+    {
+      "id": "summary",
+      "rows": [
+        {
+          "body": "新規獲得より既存顧客の方が届きやすい",
+          "head": "対象は{{data:customers}}、未導入層が残る",
+          "label": "現状"
+        },
+        {
+          "body": "導入率と単価の前提で結果が動く",
+          "head": "年間売上増は{{data:uplift}}と推定する",
+          "label": "効果"
+        },
+        {
+          "body": "判断ゲートを超えたら拡大を止める",
+          "head": "試行で利用率を見てから広げる",
+          "label": "進め方"
+        }
+      ],
+      "template": "exec_summary",
+      "title": "未導入層へ絞る段階導入が、投資を抑えて効果を検証できる",
+      "note": "推定値。前提は計算ブリッジと感度分析に記載"
+    },
+    {
+      "columns": [
+        {
+          "head": "到達率",
+          "unit": "%"
+        },
+        {
+          "head": "年間単価",
+          "unit": "万円"
+        },
+        {
+          "head": "継続率",
+          "unit": "%"
+        }
+      ],
+      "id": "market",
+      "label_head": "顧客層",
+      "message_type": "comparison",
+      "rationale": "複数指標の大きさを同時に比べる",
+      "rows": [
+        {
+          "cells": [
+            72,
+            3.0,
+            91
+          ],
+          "head": "既存顧客",
+          "highlight": true,
+          "note": "まず狙う"
+        },
+        {
+          "cells": [
+            48,
+            2.4,
+            76
+          ],
+          "head": "休眠顧客",
+          "note": "再活性化が要る"
+        },
+        {
+          "cells": [
+            31,
+            2.8,
+            68
+          ],
+          "head": "新規顧客",
+          "note": "獲得費が重い"
+        }
+      ],
+      "so_what": "最初の一手は既存顧客の未導入層に置く",
+      "template": "bar_table",
+      "title": "既存顧客は届きやすさと単価の両方で新規層を上回る"
+    },
+    {
+      "assumptions": [
+        "導入率は試行結果で更新する",
+        "解約と値引きは含まない"
+      ],
+      "id": "calc",
+      "message_type": "estimate",
+      "rationale": "推定の入力と結果を一枚で示す",
+      "template": "calculation_bridge",
+      "terms": [
+        {
+          "caption": "既存顧客",
+          "data_ref": "customers",
+          "label": "対象顧客"
+        },
+        {
+          "caption": "試行前前提",
+          "data_ref": "adoption",
+          "label": "導入率",
+          "op": "×"
+        },
+        {
+          "caption": "値引き前",
+          "data_ref": "price",
+          "label": "年間単価",
+          "op": "×"
+        },
+        {
+          "caption": "推定値",
+          "data_ref": "uplift",
+          "label": "年間売上増",
+          "op": "="
+        }
+      ],
+      "title": "売上増は対象数と導入率と単価の掛け算で決まる"
+    },
+    {
+      "base": 0.648,
+      "drivers": [
+        {
+          "basis": "試行前前提",
+          "data_ref": "adoption",
+          "head": "導入率",
+          "high": 0.86,
+          "low": 0.43
+        },
+        {
+          "basis": "価格帯の上下",
+          "data_ref": "price",
+          "head": "年間単価",
+          "high": 0.76,
+          "low": 0.54
+        },
+        {
+          "basis": "顧客台帳",
+          "data_ref": "customers",
+          "head": "対象顧客",
+          "high": 0.71,
+          "low": 0.58
+        }
+      ],
+      "id": "model",
+      "message_type": "estimate",
+      "rationale": "前提ごとの感度を示す",
+      "result": {
+        "data_ref": "uplift",
+        "label": "年間売上増"
+      },
+      "template": "estimate_model",
+      "title": "結果を最も動かすのは導入率で、試行で先に確かめる"
+    },
+    {
+      "aim": "未導入層へ段階導入する",
+      "code": "施策1",
+      "id": "initiative",
+      "impact": "効果 {{data:uplift}}",
+      "message_type": "decision",
+      "rationale": "施策の実行と責任を一枚に集める",
+      "rows": [
+        {
+          "body": "利用履歴と支援余力で絞る",
+          "head": "対象顧客を確定する",
+          "owner": "営業",
+          "result": "対象確定",
+          "timing": "今週"
+        },
+        {
+          "body": "支援窓口を先に用意する",
+          "head": "試行導入を始める",
+          "owner": "事業",
+          "result": "利用開始",
+          "timing": "来月"
+        },
+        {
+          "body": "利用率と問い合わせ率を見る",
+          "head": "拡大可否を判断する",
+          "owner": "責任者",
+          "result": "判断",
+          "timing": "90日後"
+        }
+      ],
+      "template": "initiative_one_pager",
+      "title": "試行対象を絞り、利用率を見てから拡大を決める",
+      "note": "推定値。前提は計算ブリッジと感度分析に記載"
+    },
+    {
+      "id": "org",
+      "message_type": "structure",
+      "nodes": [
+        {
+          "id": "owner",
+          "label": "事業責任者",
+          "sub": "判断と予算"
+        },
+        {
+          "id": "sales",
+          "label": "営業",
+          "parent": "owner",
+          "sub": "対象選定"
+        },
+        {
+          "id": "support",
+          "label": "導入支援",
+          "parent": "owner",
+          "status": "new",
+          "sub": "試行伴走"
+        },
+        {
+          "id": "product",
+          "label": "製品",
+          "parent": "owner",
+          "sub": "改善"
+        }
+      ],
+      "rationale": "報告線と新設役割を示す",
+      "roles": [
+        {
+          "body": "拡大可否を決める",
+          "head": "事業責任者"
+        },
+        {
+          "body": "利用定着を見る",
+          "head": "導入支援"
+        }
+      ],
+      "template": "org_chart",
+      "title": "推進責任を一本化し、現場支援を分けて持つ"
+    },
+    {
+      "hedge": "代表例であり網羅ではない",
+      "id": "landscape",
+      "marked": [
+        "競合E"
+      ],
+      "message_type": "structure",
+      "rationale": "競合の配置を俯瞰する",
+      "segments": [
+        {
+          "items": [
+            "競合A",
+            "競合B"
+          ],
+          "label": "低価格",
+          "note": "価格で比べられやすい"
+        },
+        {
+          "items": [
+            "競合C",
+            "競合D"
+          ],
+          "label": "機能特化",
+          "note": "用途が限られる"
+        },
+        {
+          "items": [
+            "自社",
+            "競合E"
+          ],
+          "label": "導入支援",
+          "note": "空白が大きい"
+        }
+      ],
+      "template": "landscape",
+      "title": "競合は価格訴求に寄り、導入支援の空白が残る",
+      "us": "自社"
+    },
+    {
+      "callouts": [
+        {
+          "body": "対象密度が高く支援しやすい",
+          "head": "首都圏から始める"
+        },
+        {
+          "body": "試行結果を横展開する",
+          "head": "関西を次に置く"
+        }
+      ],
+      "highlight": [
+        "東京",
+        "大阪"
+      ],
+      "id": "map",
+      "message_type": "comparison",
+      "rationale": "地域差を地図で示す",
+      "template": "map_japan",
+      "title": "需要は首都圏と関西に寄り、地域を絞って始められる",
+      "unit_line": "需要指数（説明用）",
+      "values": {
+        "北海道": 35,
+        "大阪": 68,
+        "愛知": 55,
+        "東京": 100,
+        "神奈川": 72,
+        "福岡": 42
+      }
+    },
+    {
+      "categories": [
+        "2024",
+        "2025",
+        "2026",
+        "2027"
+      ],
+      "id": "area",
+      "message_type": "mix",
+      "rationale": "構成比の推移を示す",
+      "series": [
+        {
+          "name": "既存顧客",
+          "values": [
+            40,
+            48,
+            58,
+            66
+          ]
+        },
+        {
+          "name": "新規顧客",
+          "values": [
+            35,
+            32,
+            27,
+            22
+          ]
+        },
+        {
+          "name": "その他",
+          "values": [
+            25,
+            20,
+            15,
+            12
+          ]
+        }
+      ],
+      "source": "説明用サンプルデータ",
+      "template": "stacked_area",
+      "title": "売上構成は既存顧客の深耕へ寄っていく"
+    },
+    {
+      "basis": {
+        "head": "根拠",
+        "text": "満足度は{{data:satisfaction}}。複数回答のため合計は100%を超える"
+      },
+      "id": "survey",
+      "message_type": "frequency",
+      "n": "420人",
+      "question": "導入して良かった点は何ですか",
+      "rationale": "回答分布と設問を自己完結させる",
+      "rows": [
+        {
+          "head": "手間が減った",
+          "highlight": true,
+          "value": 82
+        },
+        {
+          "head": "費用が見合う",
+          "value": 64
+        },
+        {
+          "head": "支援が早い",
+          "value": 51
+        },
+        {
+          "head": "機能が多い",
+          "value": 38
+        }
+      ],
+      "template": "survey_bars",
+      "title": "利用者は手間削減を最も評価し、価格は二番目に来る"
+    },
+    {
+      "id": "panels",
+      "message_type": "argument",
+      "panels": [
+        {
+          "big_value": "72%",
+          "bullets": [
+            {
+              "body": "案内コストを抑えられる",
+              "head": "接点が既にある"
+            }
+          ],
+          "head": "既存顧客には届きやすい",
+          "unit_line": "到達率"
+        },
+        {
+          "big_value": "91%",
+          "bullets": [
+            {
+              "body": "試行で確かめる",
+              "head": "定着支援が効く"
+            }
+          ],
+          "head": "続けて使われやすい",
+          "unit_line": "継続率"
+        }
+      ],
+      "rationale": "同じ主張を二つの証拠で支える",
+      "template": "panel_layout",
+      "title": "届きやすさと継続率の両方が段階導入を支える",
+      "widths": [
+        2,
+        1
+      ]
+    },
+    {
+      "categories": [
+        "首都圏",
+        "関西",
+        "中部",
+        "九州"
+      ],
+      "data_requirements": [
+        {
+          "candidate_sources": [
+            "顧客台帳",
+            "地域別売上"
+          ],
+          "description": "地域別需要指数",
+          "id": "r1",
+          "recommended_exhibit": "横棒で順位を示す",
+          "status": "needed"
+        }
+      ],
+      "id": "ghost",
+      "message_type": "ranking",
+      "rationale": "地域別需要の順位を示す予定",
+      "series": [
+        {
+          "name": "需要指数",
+          "values": [
+            {
+              "label": "首都圏の需要指数",
+              "placeholder": true
+            },
+            {
+              "label": "関西の需要指数",
+              "placeholder": true
+            },
+            {
+              "label": "中部の需要指数",
+              "placeholder": true
+            },
+            {
+              "label": "九州の需要指数",
+              "placeholder": true
+            }
+          ]
+        }
+      ],
+      "status": "ghost",
+      "takeaway_to_prove": "首都圏から始める理由を需要の大きさで示す",
+      "template": "bar_chart",
+      "title": "地域別需要は首都圏が突出する見込みである",
+      "source": "未確定（顧客台帳で確認予定）"
+    },
+    {
+      "id": "next",
+      "message_type": "decision",
+      "rationale": "責任者と時期を閉じる",
+      "template": "next_actions",
+      "title": "対象確定と試行開始を今月中に終える",
+      "summary": [
+        {
+          "head": "既存顧客の未導入層から始める",
+          "body": "試行で利用率を確かめる"
+        }
+      ],
+      "actions": [
+        {
+          "what": "対象顧客を確定する",
+          "who": "営業責任者",
+          "when": "今週"
+        },
+        {
+          "what": "支援窓口を用意する",
+          "who": "導入支援",
+          "when": "試行前"
+        },
+        {
+          "what": "拡大可否を判断する",
+          "who": "事業責任者",
+          "when": "90日後"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "accessed": "2026-12-09",
+      "id": "sample",
+      "kind": "user_provided",
+      "name": "説明用サンプルデータ",
+      "published": "2026-12-09",
+      "publisher": "pptx-templates",
+      "tier": "user"
+    }
+  ],
+  "storyline": {
+    "exec_summary": [
+      {
+        "id": "1",
+        "supports": [
+          "market",
+          "survey"
+        ],
+        "text": "未導入層が大きく、導入余地は既存顧客の中にある"
+      },
+      {
+        "id": "2",
+        "supports": [
+          "calc",
+          "model"
+        ],
+        "text": "推定効果は前提次第で動くため、段階導入で検証する"
+      },
+      {
+        "id": "3",
+        "supports": [
+          "initiative",
+          "next"
+        ],
+        "text": "責任者と判断ゲートを決め、小さく始めて広げる"
+      }
+    ],
+    "governing_thought": "既存顧客の未導入層へ絞れば、追加投資を抑えて売上を伸ばせる",
+    "next_steps": [
+      {
+        "action": "対象顧客を確定する",
+        "owner": "営業責任者",
+        "timing": "今週"
+      },
+      {
+        "action": "試行結果で拡大可否を判断する",
+        "owner": "事業責任者",
+        "timing": "90日後"
+      }
+    ]
+  },
+  "strict_sources": true,
+  "theme": {
+    "accent": "C0392B",
+    "accent2": "E8A33D",
+    "font": "Yu Gothic",
+    "font_en": "Arial",
+    "primary": "0F2B46"
+  }
+}

@@ -1,6 +1,6 @@
 {
- "version": "0.7.0",
- "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全104種レンダラー実装済み（自由描画含む）。出典は research/ 配下のSOURCES.md。",
+ "version": "0.8.0",
+ "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全114種レンダラー実装済み（自由描画・コンサル任意機能含む）。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
  "canvas": {
   "ratio": "16:9",
   "width_in": 13.333,
@@ -11,7 +11,18 @@
   "tag": "任意・右上の状態タグ（討議用/案/参考）",
   "source": "任意・左下の出所",
   "note": "任意・左下の注（前提・定義）",
-  "notes": "任意・スピーカーノーツ"
+  "notes": "任意・スピーカーノーツ",
+  "id": "任意・スライドID（要約・監査・Compileから参照）",
+  "status": "任意・ghost|drafted|filled",
+  "message_type": "任意・ranking|time_series|mix|component|correlation|frequency|structure|argument|comparison|process|decision|estimate",
+  "rationale": "任意・その型を選んだ理由",
+  "sidebar": "任意・{head,big_value?,bullets?,rows?,implication?,markers?,style?}",
+  "callout": "任意・{head,body,x?,y?,w?,h?}",
+  "so_what": "任意・下部結論帯。so_what_style=bar|line",
+  "basis": "任意・推定根拠帯 {head,text} または {head,terms[]}",
+  "marks": "任意・番号マーカー [{n,x,y,note?}]",
+  "data_requirements": "任意・Ghost用 [{description,recommended_exhibit?,candidate_sources?,status?}]",
+  "takeaway_to_prove": "任意・Ghostで証明すべき結論"
  },
  "templates": [
   {
@@ -1589,6 +1600,146 @@
    },
    "sources": [
     "実地検証 2026-12-07（全部を型で作ると核が伝わらない）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "bar_table",
+   "name": "バー表",
+   "category": "表",
+   "use_when": "複数指標を行でそろえ、セル内バーで値の大きさも比べる",
+   "slots": {
+    "title": "必須",
+    "body": "{title,columns:[{head,unit?}],rows:[{head,cells:[数値|data_ref],highlight?,note?}]}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "calculation_bridge",
+   "name": "計算ブリッジ",
+   "category": "数値",
+   "use_when": "推定値の入力・演算・結果・前提を一枚で示す",
+   "slots": {
+    "title": "必須",
+    "body": "{title,terms:[{label,value|data_ref,op?,caption?}],assumptions[]}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "estimate_model",
+   "name": "推定モデル",
+   "category": "数値",
+   "use_when": "前提表と感度トルネードで、推定を動かす入力を示す",
+   "slots": {
+    "title": "必須",
+    "body": "{title,drivers:[{head,value|data_ref,basis,low,high}],result:{label,value|data_ref},base}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "initiative_one_pager",
+   "name": "施策ワンページャー",
+   "category": "提案",
+   "use_when": "施策の狙い・効果・実行・責任者・時期を同型で示す",
+   "slots": {
+    "title": "必須",
+    "body": "{title,code?,aim,impact?,rows:[{head,body?,result?,owner?,timing?}]}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "org_chart",
+   "name": "組織図",
+   "category": "図解",
+   "use_when": "報告線、新設・変更、主な役割を示す",
+   "slots": {
+    "title": "必須",
+    "body": "{title,nodes:[{id,label,sub?,parent?,status?,count?}],roles?}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "landscape",
+   "name": "勢力図",
+   "category": "比較",
+   "use_when": "事業者・機能の配置と空白を示す",
+   "slots": {
+    "title": "必須",
+    "body": "{title,segments:[{label,items[],note?}],marked?,us?,hedge?}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "map_japan",
+   "name": "日本タイル地図",
+   "category": "図解",
+   "use_when": "都道府県別の値・強調・上位を比較する",
+   "slots": {
+    "title": "必須",
+    "body": "{title,values:{都道府県:数値|data_ref},highlight?,callouts?,unit_line?}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "stacked_area",
+   "name": "積み上げ面グラフ",
+   "category": "グラフ",
+   "use_when": "構成比の長期推移を示す",
+   "slots": {
+    "title": "必須",
+    "body": "{title,categories,series:[{name,values}]}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "survey_bars",
+   "name": "調査結果バー",
+   "category": "グラフ",
+   "use_when": "設問文・回答分布・n数を自己完結させる",
+   "slots": {
+    "title": "必須",
+    "body": "{title,question,rows:[{head,value,highlight?,note?}],n?}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "panel_layout",
+   "name": "パネル構図",
+   "category": "本文",
+   "use_when": "同じ主張を2〜4証拠で支え、幅比で主従を付ける",
+   "slots": {
+    "title": "必須",
+    "body": "{title,panels:[{head,unit_line?,big_value?,bullets?,delta?}],widths?}"
+   },
+   "sources": [
+    "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
    ],
    "status": "implemented"
   }
