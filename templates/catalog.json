@@ -1,5 +1,5 @@
 {
- "version": "0.8.0",
+ "version": "0.9.0",
  "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全114種レンダラー実装済み（自由描画・コンサル任意機能含む）。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
  "canvas": {
   "ratio": "16:9",
@@ -1740,6 +1740,107 @@
    },
    "sources": [
     "hire-your-mck分解メモ research/hire-your-mck/ANALYSIS.md（構造を抽象化して自前実装、2026-12-09）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "company_profile",
+   "name": "会社概要",
+   "category": "構成",
+   "use_when": "会社紹介資料の基本情報ページ。左に項目表、右に事業概要と数字",
+   "slots": {
+    "title": "必須",
+    "rows": "{label,value}[] 4〜8件",
+    "summary": "任意",
+    "summary_head": "任意",
+    "facts": "任意 {value,label}[] 最大4件"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "case_study",
+   "name": "導入事例",
+   "category": "事業内容",
+   "use_when": "顧客の課題→施策→効果を1枚で。効果は数字で大きく",
+   "slots": {
+    "title": "必須",
+    "client": "{name,industry?,scale?,period?,voice?}",
+    "challenge": "必須",
+    "actions": "必須",
+    "results": "任意 {value,label}[] 最大3件"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "business_model",
+   "name": "ビジネスモデル",
+   "category": "事業内容",
+   "use_when": "提供側→自社→顧客の価値と対価の流れ",
+   "slots": {
+    "title": "必須",
+    "left": "{head,body}",
+    "center": "{head,body}（自社）",
+    "right": "{head,body}",
+    "flow": "任意（既定:価値）",
+    "money": "任意（既定:対価）",
+    "note_band": "任意"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "qa",
+   "name": "Q&A",
+   "category": "求人情報",
+   "use_when": "よくある質問と回答の対。採用・説明会資料の締めに",
+   "slots": {
+    "title": "必須",
+    "items": "{q,a}[] 2〜4件"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "ranking",
+   "name": "ランキング",
+   "category": "図解",
+   "use_when": "順位を見せる横棒。1位または自社を強調",
+   "slots": {
+    "title": "必須",
+    "items": "{label,value}[] 最大7件（降順）",
+    "unit": "任意",
+    "highlight": "任意 強調する順位（0始まり、既定0）",
+    "source": "必須"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "horizontal_bar",
+   "name": "横棒グラフ",
+   "category": "グラフ",
+   "use_when": "項目名が長い比較。値ラベルを直接表示",
+   "slots": {
+    "title": "必須",
+    "items": "{label,value}[] 最大8件",
+    "unit": "任意",
+    "highlight": "任意 強調する項目（0始まり）",
+    "source": "必須"
+   },
+   "sources": [
+    "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
    ],
    "status": "implemented"
   }

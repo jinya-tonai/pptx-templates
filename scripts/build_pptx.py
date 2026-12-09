@@ -3811,6 +3811,163 @@ def apply_status_overlay(slide, theme, data):
                      head_size=12.5, body_size=11, head_h=0.36, body_h=0.4)
 
 
+# --- Slidelandカテゴリ一覧との照合で追加（2026-12-09） ---
+
+def render_company_profile(slide, theme, data, deck, page):
+    """会社概要：左に基本情報表、右に事業・数字。rows:[{label,value}]、facts:[{value,label}]任意"""
+    y = header(slide, theme, data)
+    rows = data["rows"][:8]
+    rh = min(0.62, 4.6 / max(len(rows), 1))
+    for i, r in enumerate(rows):
+        yy = y + 0.15 + i * rh
+        add_rect(slide, theme, MARGIN, yy, 1.9, rh - 0.06, theme.c["primary"], rounded=False)
+        add_text(slide, theme, MARGIN + 0.15, yy, 1.65, rh - 0.06, r["label"], size=13,
+                 bold=True, color=theme.c["white"], anchor=MSO_ANCHOR.MIDDLE)
+        add_rect(slide, theme, MARGIN + 1.92, yy, 5.1, rh - 0.06, theme.c["light"], rounded=False)
+        add_text(slide, theme, MARGIN + 2.1, yy, 4.8, rh - 0.06, r["value"], size=13.5,
+                 color=theme.c["text"], anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.15)
+    rx = MARGIN + 7.4
+    if data.get("summary"):
+        _box(slide, theme, rx, y + 0.15, CONTENT_W - 7.4, 1.9,
+             data.get("summary_head", "事業内容"), data["summary"], head_size=15, body_size=13)
+    facts = data.get("facts", [])[:4]
+    fy = y + 2.3
+    fw = (CONTENT_W - 7.4 - 0.25) / 2
+    for i, f in enumerate(facts):
+        fx = rx + (i % 2) * (fw + 0.25)
+        fyy = fy + (i // 2) * 1.35
+        add_rect(slide, theme, fx, fyy, fw, 1.2, theme.c["light"], rounded=True)
+        add_text(slide, theme, fx + 0.15, fyy + 0.1, fw - 0.3, 0.6, f["value"], size=24,
+                 bold=True, color=theme.c["accent"], align=PP_ALIGN.CENTER)
+        add_text(slide, theme, fx + 0.15, fyy + 0.75, fw - 0.3, 0.4, f["label"], size=12,
+                 color=theme.c["muted"], align=PP_ALIGN.CENTER)
+
+
+def render_case_study(slide, theme, data, deck, page):
+    """導入事例：左に顧客情報、右に課題→施策→効果。client:{name,industry,scale}、challenge/actions/results"""
+    y = header(slide, theme, data)
+    c = data["client"]
+    add_rect(slide, theme, MARGIN, y + 0.15, 3.1, 4.5, theme.c["primary"], rounded=True)
+    add_text(slide, theme, MARGIN + 0.25, y + 0.45, 2.6, 1.1, c["name"], size=20, bold=True,
+             color=theme.c["white"], line_spacing=1.2)
+    meta = "\n".join(x for x in [c.get("industry", ""), c.get("scale", ""), c.get("period", "")] if x)
+    add_text(slide, theme, MARGIN + 0.25, y + 1.7, 2.6, 1.2, meta, size=13,
+             color=theme.c["white"], line_spacing=1.4)
+    if c.get("voice"):
+        add_text(slide, theme, MARGIN + 0.25, y + 3.1, 2.6, 1.4, "「" + c["voice"] + "」",
+                 size=13, color=theme.c["white"], line_spacing=1.35)
+    rx = MARGIN + 3.5
+    rw = CONTENT_W - 3.5
+    blocks = [("課題", data.get("challenge", ""), theme.c["light"], theme.c["primary"]),
+              ("施策", data.get("actions", ""), theme.c["light"], theme.c["primary"])]
+    for i, (head, body, fill, hc) in enumerate(blocks):
+        _box(slide, theme, rx, y + 0.15 + i * 1.55, rw, 1.4, head, body,
+             fill=fill, head_color=hc, head_size=15, body_size=13.5)
+    results = data.get("results", [])[:3]
+    if results:
+        rw3 = (rw - 0.5) / max(len(results), 1)
+        for i, r in enumerate(results):
+            fx = rx + i * (rw3 + 0.25)
+            add_rect(slide, theme, fx, y + 3.35, rw3, 1.3, theme.c["accent"], rounded=True)
+            add_text(slide, theme, fx + 0.12, y + 3.45, rw3 - 0.24, 0.65, r["value"], size=23,
+                     bold=True, color=theme.c["white"], align=PP_ALIGN.CENTER)
+            add_text(slide, theme, fx + 0.12, y + 4.12, rw3 - 0.24, 0.45, r["label"], size=12,
+                     color=theme.c["white"], align=PP_ALIGN.CENTER)
+
+
+def render_business_model(slide, theme, data, deck, page):
+    """ビジネスモデル：提供側→自社→顧客の流れとお金の向き。left/center/right:{head,body}、flow/money任意"""
+    y = header(slide, theme, data)
+    boxes = [(data["left"], theme.c["light"], theme.c["primary"], theme.c["muted"]),
+             (data["center"], theme.c["primary"], theme.c["white"], theme.c["white"]),
+             (data["right"], theme.c["light"], theme.c["primary"], theme.c["muted"])]
+    bw, bh, by = 3.55, 2.5, y + 0.7
+    xs = [MARGIN, MARGIN + 4.3, MARGIN + 8.6]
+    for (b, fill, hc, bc), x in zip(boxes, xs):
+        _box(slide, theme, x, by, bw, bh, b["head"], b.get("body", ""), fill=fill,
+             head_color=hc, body_color=bc, head_size=17, body_size=13.5, align=PP_ALIGN.CENTER)
+    for x in (MARGIN + 3.62, MARGIN + 7.92):
+        add_line(slide, theme, x, by + 0.85, x + 0.6, by + 0.85,
+                 theme.c["accent"], width=2.5, arrow=True)
+        add_line(slide, theme, x + 0.6, by + 1.7, x, by + 1.7,
+                 theme.c["muted"], width=2.0, arrow=True)
+    add_text(slide, theme, MARGIN + 3.3, by + 0.42, 1.25, 0.35, data.get("flow", "価値"),
+             size=11.5, bold=True, color=theme.c["accent"], align=PP_ALIGN.CENTER)
+    add_text(slide, theme, MARGIN + 7.6, by + 0.42, 1.25, 0.35, data.get("flow", "価値"),
+             size=11.5, bold=True, color=theme.c["accent"], align=PP_ALIGN.CENTER)
+    add_text(slide, theme, MARGIN + 3.3, by + 1.78, 1.25, 0.35, data.get("money", "対価"),
+             size=11.5, color=theme.c["muted"], align=PP_ALIGN.CENTER)
+    add_text(slide, theme, MARGIN + 7.6, by + 1.78, 1.25, 0.35, data.get("money", "対価"),
+             size=11.5, color=theme.c["muted"], align=PP_ALIGN.CENTER)
+    if data.get("note_band"):
+        add_rect(slide, theme, MARGIN, by + bh + 0.45, CONTENT_W, 0.62,
+                 theme.c["primary"], rounded=True)
+        add_text(slide, theme, MARGIN + 0.2, by + bh + 0.45, CONTENT_W - 0.4, 0.62,
+                 data["note_band"], size=14.5, bold=True, color=theme.c["white"],
+                 align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def render_qa(slide, theme, data, deck, page):
+    """Q&A：質問と回答の対。items:[{q,a}] 2〜4件"""
+    y = header(slide, theme, data)
+    items = data["items"][:4]
+    ih = 4.6 / max(len(items), 1)
+    for i, it in enumerate(items):
+        yy = y + 0.15 + i * ih
+        add_circle(slide, theme, MARGIN + 0.3, yy + 0.32, 0.56, theme.c["accent"])
+        add_text(slide, theme, MARGIN, yy + 0.06, 0.6, 0.52, "Q", size=17, bold=True,
+                 color=theme.c["white"], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        add_text(slide, theme, MARGIN + 0.8, yy + 0.02, CONTENT_W - 0.8, 0.55, it["q"],
+                 size=16, bold=True, color=theme.c["primary"], anchor=MSO_ANCHOR.MIDDLE)
+        add_text(slide, theme, MARGIN + 0.8, yy + 0.58, CONTENT_W - 0.8, ih - 0.62,
+                 "A. " + it["a"], size=13.5, color=theme.c["text"], line_spacing=1.3)
+
+
+def render_ranking(slide, theme, data, deck, page):
+    """ランキング：順位バッジ付き横棒。items:[{label,value}] valueは数値、unit任意、highlight任意（0始まり）"""
+    y = header(slide, theme, data)
+    items = data["items"][:7]
+    vmax = max(it["value"] for it in items) or 1
+    ih = 4.6 / max(len(items), 1)
+    hl = data.get("highlight", 0)
+    for i, it in enumerate(items):
+        yy = y + 0.2 + i * ih
+        bh = min(0.52, ih - 0.18)
+        add_circle(slide, theme, MARGIN + 0.28, yy + bh / 2, 0.52,
+                   theme.c["accent"] if i == hl else theme.c["muted"])
+        add_text(slide, theme, MARGIN, yy, 0.56, bh, str(i + 1), size=15, bold=True,
+                 color=theme.c["white"], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        add_text(slide, theme, MARGIN + 0.75, yy, 3.1, bh, it["label"], size=14,
+                 bold=(i == hl), color=theme.c["text"], anchor=MSO_ANCHOR.MIDDLE)
+        bw = 6.6 * it["value"] / vmax
+        add_rect(slide, theme, MARGIN + 4.0, yy + 0.04, bw, bh - 0.08,
+                 theme.c["accent"] if i == hl else theme.c["light"], rounded=False)
+        add_text(slide, theme, MARGIN + 4.1 + bw, yy, 1.6, bh,
+                 f"{it['value']:,}{data.get('unit', '')}", size=14, bold=(i == hl),
+                 color=theme.c["text"], anchor=MSO_ANCHOR.MIDDLE)
+
+
+def render_horizontal_bar(slide, theme, data, deck, page):
+    """横棒グラフ：項目名が長い比較用。items:[{label,value}]、unit任意、highlight任意"""
+    y = header(slide, theme, data)
+    items = data["items"][:8]
+    vmax = max(it["value"] for it in items) or 1
+    ih = 4.6 / max(len(items), 1)
+    hl = data.get("highlight")
+    for i, it in enumerate(items):
+        yy = y + 0.2 + i * ih
+        bh = min(0.5, ih - 0.16)
+        add_text(slide, theme, MARGIN, yy, 3.4, bh, it["label"], size=13.5,
+                 bold=(i == hl), color=theme.c["text"], anchor=MSO_ANCHOR.MIDDLE,
+                 line_spacing=1.1)
+        bw = 7.3 * it["value"] / vmax
+        add_rect(slide, theme, MARGIN + 3.55, yy + 0.03, bw, bh - 0.06,
+                 theme.c["accent"] if i == hl else theme.c["primary"], rounded=False)
+        add_text(slide, theme, MARGIN + 3.65 + bw, yy, 1.5, bh,
+                 f"{it['value']:,}{data.get('unit', '')}", size=13.5, bold=(i == hl),
+                 color=theme.c["text"], anchor=MSO_ANCHOR.MIDDLE)
+
+
 RENDERERS = {
     "cover": render_cover,
     "agenda": render_agenda,
@@ -3926,6 +4083,12 @@ RENDERERS = {
     "stacked_area": render_stacked_area,
     "survey_bars": render_survey_bars,
     "panel_layout": render_panel_layout,
+    "company_profile": render_company_profile,
+    "case_study": render_case_study,
+    "business_model": render_business_model,
+    "qa": render_qa,
+    "ranking": render_ranking,
+    "horizontal_bar": render_horizontal_bar,
 }
 
 NO_FOOTER = {"cover", "section", "section_agenda", "back_cover", "appendix_divider", "message_page", "quote_page", "question_page"}
