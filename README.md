@@ -2,7 +2,7 @@
 
 スライドの「型（テンプレート）」と「ルール」を分けて蓄積し、PowerPointで直接編集できるネイティブPPTXを生成するスキルです。
 
-- **型カタログ** `templates/catalog.json` — よくあるスライドの型114種（全てレンダラー実装済み、自由描画含む）
+- **型カタログ** `templates/catalog.json` — よくあるスライドの型125種（全てレンダラー実装済み、自由描画含む）
 - **ルール集** `rules/RULES.md` — リード文・強調・グラフ・表・表記などの暗黙のルールを出典付きで整理
 - **レンダラー** `scripts/build_pptx.py` — デッキJSON（型＋スロット）→ PPTX（python-pptx、テキスト・図形・表・グラフはすべてネイティブオブジェクト）
 - **lint** `scripts/lint_deck.py` — 箇条書きの長さ・句点・弱いリード文・出所漏れなどを機械チェック
@@ -25,7 +25,7 @@ python3 scripts/build_pptx.py examples/consulting_deck.json consulting.pptx \
 ## サンプル
 
 - `examples/sample_deck.json` — 基本14型
-- `examples/showcase_deck.json` — 追加44型のショーケース（データはすべて説明用の架空データ）
+- `examples/showcase_deck.json` — 101枚のショーケース（データはすべて説明用の架空データ）
 - `examples/consulting_deck.json` — データ台帳・推定・Ghost・監査・新型10種のサンプル（数値は説明用の架空データ）
 
 ## 出典について

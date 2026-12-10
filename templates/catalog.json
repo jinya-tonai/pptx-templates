@@ -1,6 +1,6 @@
 {
- "version": "0.9.1",
- "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全114種レンダラー実装済み（自由描画・コンサル任意機能含む）。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
+ "version": "0.9.2",
+ "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全125種レンダラー実装済み（自由描画・コンサル任意機能含む）。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
  "canvas": {
   "ratio": "16:9",
   "width_in": 13.333,
@@ -1904,6 +1904,22 @@
    },
    "sources": [
     "Slidelandカテゴリ一覧との照合 2026-12-09（research/slideland/SOURCES.md）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "sequence_diagram",
+   "name": "シーケンス図",
+   "category": "流れ",
+   "use_when": "人・システム間の通信や受け渡しを、ライフラインと矢印で時系列に示す（認証・API連携・攻撃手順など）。担当ごとの作業はスイムレーン、条件分岐は判定フローチャート",
+   "slots": {
+    "title": "必須",
+    "actors": "{name,sub?,tone?}[] または文字列[] 2〜5件（tone: accent|accent2|muted、既定primary）",
+    "messages": "{from,to,label,highlight?,kind?}[] 2〜8件。from/toはindexまたはactor名。kind:returnは応答の破線、from==toは自己メッセージ",
+    "result": "任意 {label,actor?} または文字列。結末をactorの下にバッジ表示"
+   },
+   "sources": [
+    "ユーザー提示の参考図（2026-12-10、リアルタイムフィッシングの手順図。構造のみ抽象化して自前実装、画像は含めない）"
    ],
    "status": "implemented"
   }

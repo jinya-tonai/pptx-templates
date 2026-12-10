@@ -3152,6 +3152,65 @@
      "y": 0.8
     }
    ]
+  },
+  {
+   "template": "sequence_diagram",
+   "section": "流れ",
+   "title": "ワンタイムパスワードも中継されれば、本人確認にはならない",
+   "actors": [
+    {
+     "name": "利用者",
+     "tone": "accent"
+    },
+    {
+     "name": "偽サイト",
+     "sub": "攻撃者",
+     "tone": "muted"
+    },
+    {
+     "name": "正規サイト"
+    }
+   ],
+   "messages": [
+    {
+     "from": 0,
+     "to": 1,
+     "label": "偽サイトにパスワードを入力",
+     "highlight": true
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "盗んだパスワードでログインを試行"
+    },
+    {
+     "from": 2,
+     "to": 0,
+     "label": "ワンタイムパスワードを送信",
+     "kind": "return"
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "label": "入力画面を表示"
+    },
+    {
+     "from": 0,
+     "to": 1,
+     "label": "ワンタイムパスワードを入力",
+     "highlight": true
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "盗んだコードでログインを試行"
+    }
+   ],
+   "result": {
+    "label": "不正ログイン",
+    "actor": 2
+   },
+   "note": "リアルタイムフィッシング（AiTM）の手順を単純化した図"
   }
  ]
 }

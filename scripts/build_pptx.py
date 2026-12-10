@@ -4095,6 +4095,121 @@ def render_materiality(slide, theme, data, deck, page):
                  color=theme.c["white"], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 
+def render_sequence_diagram(slide, theme, data, deck, page):
+    """シーケンス図：登場人物・システム間のやり取りを時系列で示す。
+
+    actors:[{name,sub?,tone?}|文字列] 2〜5件（tone: accent|accent2|muted、既定primary）
+    messages:[{from,to,label,highlight?,kind?}] 2〜8件。from/toはindexまたはactor名。
+    kind:"return"は応答として破線。from==toは自己メッセージのループ。
+    result:{label,actor?}|文字列 任意。結末を該当actorの下にバッジで置く。
+    スイムレーン（担当ごとの作業の流れ）と違い、主体間の通信・受け渡しの順序が主役。
+    """
+    y = header(slide, theme, data)
+    actors = []
+    for a in data["actors"][:5]:
+        actors.append({"name": a} if isinstance(a, str) else a)
+    messages = data["messages"][:8]
+
+    def resolve(ref):
+        if isinstance(ref, int):
+            return ref
+        for i, a in enumerate(actors):
+            if a.get("name") == ref:
+                return i
+        raise ValueError(f"sequence_diagram: 未知のactor {ref!r}")
+
+    n = len(actors)
+    inset = 1.9 if n <= 3 else 1.15
+    left, right = MARGIN + inset, W - MARGIN - inset
+    centers = [W / 2] if n == 1 else [left + (right - left) * i / (n - 1) for i in range(n)]
+    spacing = (right - left) / max(n - 1, 1)
+    head_w = min(3.1, spacing - 0.25) if n > 1 else 3.1
+    head_y, head_h = y + 0.05, 0.68
+    result = data.get("result")
+    life_top = head_y + head_h
+    life_bottom = 5.92 if result else 6.52
+    tones = {"accent": theme.c["accent"], "accent2": theme.c["accent2"],
+             "muted": theme.c["muted"], "primary": theme.c["primary"]}
+
+    for cx, actor in zip(centers, actors):
+        # ライフライン（縦帯）を先に敷き、見出しを上に重ねる
+        add_rect(slide, theme, cx - 0.18, life_top, 0.36, life_bottom - life_top,
+                 theme.c["light"])
+        fill = tones.get(actor.get("tone"), theme.c["primary"])
+        add_rect(slide, theme, cx - head_w / 2, head_y, head_w, head_h, fill, rounded=True)
+        if actor.get("sub"):
+            add_text(slide, theme, cx - head_w / 2 + 0.1, head_y + 0.06, head_w - 0.2, 0.36,
+                     actor["name"], size=15, bold=True, color=theme.c["white"],
+                     align=PP_ALIGN.CENTER)
+            add_text(slide, theme, cx - head_w / 2 + 0.1, head_y + 0.38, head_w - 0.2, 0.26,
+                     actor["sub"], size=10.5, color=theme.c["white"], align=PP_ALIGN.CENTER)
+        else:
+            add_text(slide, theme, cx - head_w / 2 + 0.1, head_y, head_w - 0.2, head_h,
+                     actor["name"], size=15.5, bold=True, color=theme.c["white"],
+                     align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+
+    area_top = life_top + 0.24
+    area_h = life_bottom - 0.06 - area_top
+    row_h = min(area_h / max(len(messages), 1), 0.9)
+    # メッセージが少ないときは間延びさせず、ブロックごと中央に寄せる
+    area_top += (area_h - row_h * len(messages)) / 2
+    label_size = 13 if row_h >= 0.55 else 11.5
+    for i, msg in enumerate(messages):
+        src, dst = resolve(msg["from"]), resolve(msg["to"])
+        x1, x2 = centers[src], centers[dst]
+        row_top = area_top + i * row_h
+        arrow_y = row_top + row_h - 0.13
+        is_return = msg.get("kind") in ("return", "response")
+        if msg.get("highlight"):
+            color, width = theme.c["accent"], 2.5
+        elif is_return:
+            color, width = theme.c["muted"], 1.75
+        else:
+            color, width = theme.c["primary"], 2.0
+        dash = "dash" if is_return else None
+        label = msg.get("label", "")
+        if src == dst:
+            # 自己メッセージ：ライフラインの脇へ小さくループさせる
+            direction = -1 if src == n - 1 and n > 1 else 1
+            loop_x = x1 + direction * 0.85
+            top_y = arrow_y - min(0.3, row_h * 0.55)
+            add_line(slide, theme, x1, top_y, loop_x, top_y, color, width=width, dash=dash)
+            add_line(slide, theme, loop_x, top_y, loop_x, arrow_y, color, width=width, dash=dash)
+            add_line(slide, theme, loop_x, arrow_y, x1 + direction * 0.06, arrow_y,
+                     color, width=width, dash=dash, arrow=True)
+            label_w = 2.6
+            label_x = loop_x + 0.12 if direction > 0 else loop_x - label_w - 0.12
+            add_text(slide, theme, label_x, row_top, label_w, row_h - 0.08, label,
+                     size=label_size, bold=bool(msg.get("highlight")), color=color,
+                     align=PP_ALIGN.LEFT if direction > 0 else PP_ALIGN.RIGHT,
+                     anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.12)
+        else:
+            add_circle(slide, theme, x1, arrow_y, 0.13, color)
+            add_line(slide, theme, x1, arrow_y, x2, arrow_y, color,
+                     width=width, dash=dash, arrow=True)
+            label_w = max(1.7, abs(x2 - x1) - 0.4)
+            label_x = min(max((x1 + x2) / 2 - label_w / 2, MARGIN), W - MARGIN - label_w)
+            # ラベルは矢印の直上に置く（線上に重ねると打ち消し線に見える）
+            label_h = 0.3 * (label.count("\n") + 1)
+            add_text(slide, theme, label_x, arrow_y - 0.05 - label_h, label_w, label_h,
+                     label, size=label_size, bold=bool(msg.get("highlight")), color=color,
+                     align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM, line_spacing=1.12)
+
+    if result:
+        if isinstance(result, str):
+            result = {"label": result}
+        actor_idx = resolve(result["actor"]) if "actor" in result else (
+            resolve(messages[-1]["to"]) if messages else n - 1)
+        cx = centers[actor_idx]
+        badge_w = min(3.0, max(2.0, head_w))
+        badge_x = min(max(cx - badge_w / 2, MARGIN), W - MARGIN - badge_w)
+        add_rect(slide, theme, badge_x, life_bottom + 0.1, badge_w, 0.56,
+                 theme.c["accent"], rounded=True)
+        add_text(slide, theme, badge_x + 0.1, life_bottom + 0.1, badge_w - 0.2, 0.56,
+                 result["label"], size=15, bold=True, color=theme.c["white"],
+                 align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+
+
 RENDERERS = {
     "cover": render_cover,
     "agenda": render_agenda,
@@ -4220,6 +4335,7 @@ RENDERERS = {
     "cash_allocation": render_cash_allocation,
     "value_creation": render_value_creation,
     "materiality": render_materiality,
+    "sequence_diagram": render_sequence_diagram,
 }
 
 NO_FOOTER = {"cover", "section", "section_agenda", "back_cover", "appendix_divider", "message_page", "quote_page", "question_page"}

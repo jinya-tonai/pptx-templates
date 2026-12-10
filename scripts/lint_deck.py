@@ -111,6 +111,8 @@ def lint(deck):
             ("process", "steps", 3, 5), ("timeline", "events", 3, 6),
             ("stair_steps", "steps", 3, 5), ("phase_map", "phases", 4, 4),
             ("cycle", "phases", 4, 4), ("pie_chart", "items", 2, 5),
+            ("sequence_diagram", "actors", 2, 5),
+            ("sequence_diagram", "messages", 2, 8),
         ]
         for t, key, lo, hi in checks:
             if tid == t and key in slide and not (lo <= len(slide[key]) <= hi):

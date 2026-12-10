@@ -1,9 +1,9 @@
 ---
 name: pptx-templates
-description: 蓄積したスライドテンプレート（型カタログ124種）とルール集から、PowerPoint上でテキスト・図形・表・グラフを直接編集できるネイティブPPTXを生成する。型（表紙/要約/ピラミッド/イシューツリー/3C/7S/バリューチェーン/マリメッコ/BCG/ウォーターフォール/トルネード/ガント/ロードマップ等124種実装済み）は templates/catalog.json、暗黙のルール（リード文・強調・グラフ・表・表記等）は rules/RULES.md に分けて蓄積し、デッキJSON（型＋スロット）から scripts/build_pptx.py で組み立て、scripts/lint_deck.py・scripts/lint_text.py（yomiyasu連携の文章点検）・scripts/check_layout.py で機械チェックする。参考スライドや新しい型・ルールを渡されたら出典付きで追加して蓄積する。PPTX・スライド・提案資料・報告資料の作成依頼で使う。
+description: 蓄積したスライドテンプレート（型カタログ125種）とルール集から、PowerPoint上でテキスト・図形・表・グラフを直接編集できるネイティブPPTXを生成する。型（表紙/要約/ピラミッド/イシューツリー/3C/7S/バリューチェーン/マリメッコ/BCG/ウォーターフォール/トルネード/ガント/ロードマップ/シーケンス図等125種実装済み）は templates/catalog.json、暗黙のルール（リード文・強調・グラフ・表・表記等）は rules/RULES.md に分けて蓄積し、デッキJSON（型＋スロット）から scripts/build_pptx.py で組み立て、scripts/lint_deck.py・scripts/lint_text.py（yomiyasu連携の文章点検）・scripts/check_layout.py で機械チェックする。参考スライドや新しい型・ルールを渡されたら出典付きで追加して蓄積する。PPTX・スライド・提案資料・報告資料の作成依頼で使う。
 license: MIT
 metadata:
-  version: "0.9.1"
+  version: "0.9.2"
 ---
 
 # PPTXテンプレート生成
@@ -13,15 +13,15 @@ metadata:
 
 ## 構成
 
-- `templates/catalog.json` — 型カタログ124種（id / 用途 / スロット / 出典 / 実装状態）。**型の正本はここ**
-  - 全124種レンダラー実装済み（自由描画freeform、バー表・計算ブリッジ・推定モデル・施策ワンページャー・組織図・勢力図・日本タイル地図・積み上げ面・調査バー・パネル構図を含む、2026-12-09）
+- `templates/catalog.json` — 型カタログ125種（id / 用途 / スロット / 出典 / 実装状態）。**型の正本はここ**
+  - 全125種レンダラー実装済み（自由描画freeform、バー表・計算ブリッジ・推定モデル・施策ワンページャー・組織図・勢力図・日本タイル地図・積み上げ面・調査バー・パネル構図・シーケンス図を含む、2026-12-10）
 - `rules/RULES.md` — ルール集（設計順序/リード文/箇条書き/強調と色/レイアウト/グラフ/表/表記/共通骨格/レビュー運用）。**ルールの正本はここ**。矛盾する出典は用途別に整理済み
 - `scripts/build_pptx.py` — デッキJSON → PPTX のレンダラー（python-pptx）
 - `scripts/lint_deck.py` — 機械チェック可能なルールの検査（箇条書き50字・句点・弱いリード文・漢字の開き・単位スペース・出所漏れ・スロット個数・見出しの縦読み表示）
 - `scripts/lint_text.py` — デッキの文章を yomiyasu lint（--doc-type slides）で点検。候補は手がかりで、意味が変わる直しはしない。見出しは結論の言い切り文が指定形式のため「短い項目名に」の指摘は当てない
 - `scripts/deck_spec.py` — コンサル任意機能の共通基盤（データ台帳・Ghost・監査・Compile・Deep・出典Excel）
 - `scripts/build_sources.py` — 出典ワークブック生成、`scripts/verify_sources.py` — Web出典の再確認
-- `examples/sample_deck.json` — 基本14型のサンプル、`examples/showcase_deck.json` — 90枚のショーケース、`examples/consulting_deck.json` — コンサル任意機能のサンプル
+- `examples/sample_deck.json` — 基本14型のサンプル、`examples/showcase_deck.json` — 101枚のショーケース、`examples/consulting_deck.json` — コンサル任意機能のサンプル
 - `references/workflow.md` — 作成の工程（定義→調査→ストーリーライン→組む→機械チェック→目視→フレッシュアイ・レビュー）
 - `references/consulting-mode.md` — データ台帳、出典Excel、Ghost、意思決定監査、Compile、Deep deck、構図レイヤー
 - `references/adding-templates.md` — 新しい型・ルールの蓄積ルール
