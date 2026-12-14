@@ -3211,6 +3211,254 @@
     "actor": 2
    },
    "note": "注：前提や定義を書く"
+  },
+  {
+   "template": "architecture_mesh",
+   "section": "図解",
+   "title": "技術構成図で伝える結論を書く",
+   "zones": [
+    {
+     "label": "区画の名前A",
+     "boxes": [
+      {
+       "label": "要素の名前A",
+       "note": "補足を短く書く"
+      },
+      {
+       "label": "要素の名前B"
+      },
+      {
+       "label": "要素の名前C",
+       "note": "補足を短く書く"
+      }
+     ]
+    },
+    {
+     "label": "区画の名前B",
+     "boxes": [
+      {
+       "label": "要素の名前D"
+      },
+      {
+       "label": "要素の名前E",
+       "note": "補足を短く書く"
+      }
+     ]
+    },
+    {
+     "label": "区画の名前C",
+     "boxes": [
+      {
+       "label": "要素の名前F"
+      },
+      {
+       "label": "要素の名前G"
+      },
+      {
+       "label": "要素の名前H",
+       "note": "補足を短く書く"
+      }
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "要素の名前A",
+     "to": "要素の名前D",
+     "label": "接続の名前A"
+    },
+    {
+     "from": "要素の名前B",
+     "to": "要素の名前E"
+    },
+    {
+     "from": "要素の名前D",
+     "to": "要素の名前F",
+     "label": "接続の名前B"
+    },
+    {
+     "from": "要素の名前E",
+     "to": "要素の名前G"
+    },
+    {
+     "from": "要素の名前C",
+     "to": "要素の名前E",
+     "label": "少し長めの接続名C"
+    },
+    {
+     "from": "要素の名前F",
+     "to": "要素の名前H"
+    }
+   ]
+  },
+  {
+   "template": "architecture_bridge",
+   "section": "図解",
+   "title": "上下連携図で伝える結論を書く",
+   "upper": {
+    "label": "上段の区画名",
+    "items": [
+     "要素の名前A",
+     "要素の名前B",
+     "要素の名前C"
+    ]
+   },
+   "lower": {
+    "label": "下段の区画名",
+    "items": [
+     "要素の名前D",
+     "要素の名前E",
+     "要素の名前F"
+    ]
+   },
+   "bridges": [
+    {
+     "upper_item": "要素の名前A",
+     "lower_item": "要素の名前D",
+     "label": "連携の名前A"
+    },
+    {
+     "upper_item": "要素の名前B",
+     "lower_item": "要素の名前E",
+     "label": "連携の名前B"
+    },
+    {
+     "upper_item": "要素の名前C",
+     "lower_item": "要素の名前F",
+     "label": "連携の名前C"
+    },
+    {
+     "upper_item": "要素の名前B",
+     "lower_item": "要素の名前D",
+     "label": "少し長めの連携名D"
+    }
+   ]
+  },
+  {
+   "template": "architecture_boundary",
+   "section": "図解",
+   "title": "境界構成図で伝える結論を書く",
+   "inside_label": "枠の名前を書く",
+   "inside": [
+    {
+     "label": "要素の名前A",
+     "note": "補足を短く書く"
+    },
+    {
+     "label": "要素の名前B"
+    },
+    {
+     "label": "要素の名前C"
+    },
+    {
+     "label": "要素の名前D",
+     "note": "補足を短く書く"
+    }
+   ],
+   "outside": [
+    {
+     "label": "相手の名前A",
+     "note": "補足を短く書く"
+    },
+    {
+     "label": "相手の名前B"
+    },
+    {
+     "label": "相手の名前C"
+    }
+   ],
+   "flows": [
+    {
+     "from": "要素の名前B",
+     "to": "相手の名前A",
+     "label": "流れの名前A",
+     "kind": "value"
+    },
+    {
+     "from": "相手の名前A",
+     "to": "要素の名前B",
+     "label": "流れの名前B",
+     "kind": "money"
+    },
+    {
+     "from": "要素の名前C",
+     "to": "相手の名前B",
+     "label": "流れの名前C",
+     "kind": "value"
+    },
+    {
+     "from": "要素の名前D",
+     "to": "相手の名前C",
+     "label": "流れの名前D",
+     "kind": "value"
+    },
+    {
+     "from": "要素の名前A",
+     "to": "要素の名前C",
+     "label": "流れの名前E",
+     "kind": "value"
+    }
+   ]
+  },
+  {
+   "template": "nested_boxes",
+   "section": "図解",
+   "title": "入れ子範囲図で伝える結論を書く",
+   "layers": [
+    {
+     "label": "全体の範囲名",
+     "value": "000億円",
+     "note": "根拠を短く書く"
+    },
+    {
+     "label": "狙う範囲名",
+     "value": "00億円"
+    },
+    {
+     "label": "自社の取り分名",
+     "value": "0億円",
+     "note": "前提を短く書く"
+    }
+   ],
+   "source": "出所を書く"
+  },
+  {
+   "template": "timetable",
+   "section": "流れ",
+   "title": "時間割で伝える結論を書く",
+   "events": [
+    {
+     "time": "09:00",
+     "label": "予定の名前A",
+     "note": "補足を短く書く"
+    },
+    {
+     "time": "10:00",
+     "label": "予定の名前B"
+    },
+    {
+     "time": "11:00",
+     "label": "予定の名前C",
+     "note": "補足を短く書く"
+    },
+    {
+     "time": "13:00",
+     "label": "予定の名前D"
+    },
+    {
+     "time": "14:00",
+     "label": "予定の名前E",
+     "note": "少し長めの補足をここに書く"
+    },
+    {
+     "time": "15:00",
+     "label": "予定の名前F"
+    },
+    {
+     "time": "16:00",
+     "label": "予定の名前G"
+    }
+   ]
   }
  ]
 }

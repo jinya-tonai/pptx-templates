@@ -28,6 +28,155 @@ AI_SMELL = ["まさに", "いわば", "圧倒的に", "画期的", "革新的", 
 PLACEHOLDER = ["Text ", "ラベル ", "TODO", "Lorem", "画像挿入予定"]
 
 
+def _load_catalog():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "..", "templates", "catalog.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {t["id"]: t for t in json.load(f)["templates"]}
+    except Exception:
+        return {}
+
+
+CATALOG = _load_catalog()
+
+
+# カタログで body:{...} と書く型は、実データでは内側のキーを直接持つ。
+# その場合は内側の必須キーを検査する（レンダラーの必須参照に対応）。
+BODY_REQUIRED = {
+    "bar_table": ["columns", "rows"],
+    "calculation_bridge": ["terms"],
+    "estimate_model": ["drivers"],
+    "initiative_one_pager": ["aim", "rows"],
+    "org_chart": ["nodes"],
+    "landscape": ["segments"],
+    "map_japan": ["values"],
+    "stacked_area": ["categories", "series"],
+    "survey_bars": ["question", "rows"],
+    "panel_layout": ["panels"],
+}
+
+
+def _required_slots(tid):
+    """カタログのslots定義から必須スロットを導く（must_haveの機械チェック分）。
+
+    任意・既定値あり・末尾「?」のスロットは任意として扱う。titleは別途検査する。
+    """
+    template = CATALOG.get(tid)
+    if not template:
+        return []
+    required = []
+    for key, desc in template.get("slots", {}).items():
+        if key == "title":
+            continue
+        if key == "body":
+            required.extend(BODY_REQUIRED.get(tid, []))
+            continue
+        text = str(desc)
+        if "任意" in text or text.rstrip().endswith("?"):
+            continue
+        if "既定" in text and "必須" not in text:
+            continue
+        required.append(key)
+    return required
+
+
+def _slot_value(slide, key):
+    if key in slide:
+        return slide[key]
+    body = slide.get("body")
+    if isinstance(body, dict):
+        return body.get(key)
+    return None
+
+
+# 型ごとのスロット個数（catalog.json の count と対応。hiのみは上限チェック）
+COUNT_CHECKS = [
+    ("agenda", "items", 3, 6), ("message_bullets", "bullets", 2, 5),
+    ("three_cards", "cards", 3, 3), ("kpi", "metrics", 2, 4),
+    ("process", "steps", 3, 5), ("timeline", "events", 3, 6),
+    ("stair_steps", "steps", 3, 5), ("phase_map", "phases", 4, 4),
+    ("cycle", "phases", 4, 4), ("pie_chart", "items", 2, 5),
+    ("sequence_diagram", "actors", 2, 5), ("sequence_diagram", "messages", 2, 8),
+    ("exec_summary", "rows", 3, 4), ("pyramid", "reasons", 3, 3),
+    ("survey_voices", "voices", 2, 3), ("logic_model", "stages", 4, 4),
+    ("causal_loop", "nodes", 3, 4), ("funnel", "stages", 3, 5),
+    ("seven_s", "items", 6, 6), ("arrow_timeline", "events", 3, 5),
+    ("vertical_timeline", "events", 3, 5), ("concentric_roadmap", "phases", 3, 3),
+    ("growth_curve_roadmap", "phases", 3, 4), ("growth_arrow", "phases", 3, 3),
+    ("issue_map", "rows", 3, 6), ("chart_insight", "insights", 2, 4),
+    ("big_numbers", "rows", 3, 5), ("issue_action", "rows", 3, 5),
+    ("claim_panel", "bullets", 2, 4), ("pillars", "pillars", 2, 4),
+    ("ring_framework", "items", 3, 6), ("hub_spoke", "items", 3, 6),
+    ("four_panel_grid", "items", 4, 4), ("donut_ratio", "items", 1, 3),
+    ("segment_rows", "rows", 3, 5), ("findings_columns", "items", 3, 6),
+    ("at_a_glance", "bullets", 3, 4), ("expanding_circles", "items", 3, 4),
+    ("allocation_donuts", "items", 3, 4), ("company_profile", "rows", 4, 8),
+    ("company_profile", "facts", None, 4), ("case_study", "results", None, 3),
+    ("qa", "items", 2, 4), ("ranking", "items", 2, 7),
+    ("horizontal_bar", "items", 2, 8), ("mid_term_plan", "targets", None, 4),
+    ("mid_term_plan", "pillars", None, 4), ("cash_allocation", "sources", None, 5),
+    ("cash_allocation", "uses", None, 5), ("value_creation", "stages", 4, 4),
+    ("materiality", "items", None, 6), ("layers", "layers", 2, 5),
+    ("matrix", "quadrants", 4, 4), ("customer_journey", "steps", 4, 6),
+    ("workflow_flow", "steps", 4, 7), ("swimlane", "lanes", 2, 4),
+    ("swimlane", "steps", None, 8), ("bar_chart", "categories", None, 8),
+    ("line_chart", "categories", None, 12), ("line_chart", "series", None, 4),
+    ("stacked_bar", "categories", None, 8), ("stacked_bar", "series", None, 5),
+    ("slope_chart", "items", None, 8), ("waterfall", "deltas", None, 7),
+    ("pareto", "items", None, 10), ("scatter", "points", None, 20),
+    ("bubble_chart", "points", None, 10), ("bcg_matrix", "points", None, 8),
+    ("nine_box", "points", None, 10), ("marimekko", "columns", None, 6),
+    ("heatmap", "row_labels", None, 8), ("heatmap", "col_labels", None, 8),
+    ("matrix_plot", "items", None, 10), ("football_field", "rows", 3, 5),
+    ("tornado", "rows", 3, 8), ("cost_curve", "items", None, 8),
+    ("experience_curve", "points", None, 12), ("roadmap_matrix", "periods", 3, 5),
+    ("roadmap_matrix", "rows", None, 6), ("gantt", "tasks", None, 10),
+    ("evaluation_table", "options", 2, 4), ("evaluation_table", "criteria", None, 6),
+    ("argument_table", "rows", None, 6), ("hypothesis_validation", "rows", 3, 5),
+    ("mirrored_comparison", "rows", 3, 6), ("pricing_plans", "plans", 2, 4),
+    ("panel_layout", "panels", 2, 4), ("survey_bars", "rows", None, 6),
+    ("bar_table", "rows", None, 8), ("initiative_one_pager", "rows", None, 6),
+    ("landscape", "segments", 3, 5), ("calculation_bridge", "terms", None, 5),
+    ("estimate_model", "drivers", None, 5),
+    ("photo_grid", "items", None, 8), ("numbers_grid", "items", None, 8),
+    ("team_grid", "members", None, 8), ("screenshot_guide", "steps", None, 5),
+    ("decision_flow", "steps", 3, 5), ("do_dont_flow", "rows", 2, 2),
+    ("issue_evidence", "issues", None, 3), ("issue_evidence", "stats", None, 4),
+    ("contents_facts", "chapters", None, 6), ("contents_facts", "facts", None, 4),
+    ("methodology", "attributes", None, 4), ("dumbbell", "rows", 3, 8),
+    ("architecture_mesh", "zones", 2, 4), ("architecture_mesh", "links", None, 8),
+    ("architecture_bridge", "bridges", 1, 6),
+    ("architecture_boundary", "inside", 2, 6), ("architecture_boundary", "outside", 1, 4),
+    ("architecture_boundary", "flows", 1, 6), ("nested_boxes", "layers", 2, 4),
+    ("timetable", "events", 5, 10),
+]
+
+# ネストしたスロットの個数チェック: (型, キーの経路, 下限, 上限)
+NESTED_COUNT_CHECKS = [
+    ("architecture_bridge", ("upper", "items"), 2, 5),
+    ("architecture_bridge", ("lower", "items"), 2, 5),
+]
+
+
+def _label_of(item):
+    if isinstance(item, str):
+        return item
+    if isinstance(item, dict):
+        return item.get("label") or item.get("head") or item.get("name") or ""
+    return ""
+
+
+def _count_warning(idx, tid, key, lo, hi, actual):
+    if lo is not None and actual < lo:
+        return (f"p.{idx} [{tid}] {key}は{lo}〜{hi}個が目安（現在{actual}個）。"
+                "型の選び分け基準（count）を確認")
+    if hi is not None and actual > hi:
+        return (f"p.{idx} [{tid}] {key}は{hi}個までが目安（現在{actual}個）。"
+                "文字を小さくせず分割か型変更を検討")
+    return None
+
+
 def iter_texts(obj, path=""):
     if isinstance(obj, str):
         yield path, obj
@@ -91,7 +240,8 @@ def lint(deck):
         if tid in ("bar_chart", "line_chart", "stacked_bar", "pie_chart", "scatter",
                    "waterfall", "pareto", "slope_chart", "bubble_chart", "marimekko",
                    "table", "argument_table", "evaluation_table", "heatmap",
-                   "football_field", "tornado", "cost_curve", "survey_voices"):
+                   "football_field", "tornado", "cost_curve", "survey_voices",
+                   "nested_boxes"):
             if not slide.get("source"):
                 warnings.append(f"p.{idx} [{tid}] 出所（source）がない")
         # AI臭ワード・伏せ字
@@ -104,22 +254,68 @@ def lint(deck):
                 if word in text:
                     errors.append(f"p.{idx} {path}: 伏せ字・仮置き「{word}」が残っている")
                     break
-        # 型ごとのスロット個数
-        checks = [
-            ("agenda", "items", 3, 6), ("message_bullets", "bullets", 2, 5),
-            ("three_cards", "cards", 3, 3), ("kpi", "metrics", 2, 4),
-            ("process", "steps", 3, 5), ("timeline", "events", 3, 6),
-            ("stair_steps", "steps", 3, 5), ("phase_map", "phases", 4, 4),
-            ("cycle", "phases", 4, 4), ("pie_chart", "items", 2, 5),
-            ("sequence_diagram", "actors", 2, 5),
-            ("sequence_diagram", "messages", 2, 8),
-        ]
-        for t, key, lo, hi in checks:
-            if tid == t and key in slide and not (lo <= len(slide[key]) <= hi):
-                warnings.append(f"p.{idx} [{tid}] {key}は{lo}〜{hi}個が目安（現在{len(slide[key])}個）。"
-                                "文字を小さくせず分割か型変更を検討")
+        # 必須スロットの欠落（must_haveの機械チェック分）
+        for key in _required_slots(tid):
+            value = _slot_value(slide, key)
+            if value is None or value == "" or value == [] or value == {}:
+                errors.append(f"p.{idx} [{tid}] 必須スロット {key} がない"
+                              "（型のmust_haveを満たさない）")
+        # 型ごとのスロット個数（catalog.json の count に対応）
+        for t, key, lo, hi in COUNT_CHECKS:
+            if tid == t and isinstance(_slot_value(slide, key), list):
+                warning = _count_warning(idx, tid, key, lo, hi, len(_slot_value(slide, key)))
+                if warning:
+                    warnings.append(warning)
+        for t, path, lo, hi in NESTED_COUNT_CHECKS:
+            if tid != t:
+                continue
+            node = slide
+            for part in path:
+                node = node.get(part) if isinstance(node, dict) else None
+            if isinstance(node, list):
+                warning = _count_warning(idx, tid, ".".join(path), lo, hi, len(node))
+                if warning:
+                    warnings.append(warning)
         if tid == "table" and len(slide.get("rows", [])) > 8:
-            warnings.append(f"p.{idx} [table] 行数が{len(slide['rows'])}行（8行までが目安）")
+            warnings.append(f"p.{idx} [table] 行数が{len(slide['rows'])}行（8行までが目安）。"
+                            "文字を小さくせず分割か型変更を検討")
+        # 構成系の型: 区画ごとの箱数と、接続の参照先
+        if tid == "architecture_mesh":
+            labels = []
+            for zone in slide.get("zones", []):
+                boxes = zone.get("boxes", []) if isinstance(zone, dict) else []
+                warning = _count_warning(idx, tid, f"zones[{zone.get('label', '?')}].boxes",
+                                         2, 5, len(boxes))
+                if warning:
+                    warnings.append(warning)
+                labels.extend(_label_of(b) for b in boxes)
+            if len(labels) != len(set(labels)):
+                warnings.append(f"p.{idx} [{tid}] 箱のlabelが重複している（接続の参照が曖昧になる）")
+            for link in slide.get("links", []):
+                for side in ("from", "to"):
+                    if link.get(side) not in labels:
+                        errors.append(f"p.{idx} [{tid}] linksの{side}「{link.get(side)}」"
+                                      "に対応する箱がない（接続が描画されない）")
+        if tid == "architecture_bridge":
+            upper_labels = [_label_of(it) for it in slide.get("upper", {}).get("items", [])]
+            lower_labels = [_label_of(it) for it in slide.get("lower", {}).get("items", [])]
+            for bridge in slide.get("bridges", []):
+                if bridge.get("upper_item") not in upper_labels:
+                    errors.append(f"p.{idx} [{tid}] bridgesのupper_item"
+                                  f"「{bridge.get('upper_item')}」が上段にない")
+                if bridge.get("lower_item") not in lower_labels:
+                    errors.append(f"p.{idx} [{tid}] bridgesのlower_item"
+                                  f"「{bridge.get('lower_item')}」が下段にない")
+        if tid == "architecture_boundary":
+            labels = [_label_of(b) for b in slide.get("inside", [])] + \
+                     [_label_of(b) for b in slide.get("outside", [])]
+            if len(labels) != len(set(labels)):
+                warnings.append(f"p.{idx} [{tid}] 箱のlabelが重複している（流れの参照が曖昧になる）")
+            for flow in slide.get("flows", []):
+                for side in ("from", "to"):
+                    if flow.get(side) not in labels:
+                        errors.append(f"p.{idx} [{tid}] flowsの{side}「{flow.get(side)}」"
+                                      "に対応する箱がない（流れが描画されない）")
     # 同じリード文を別ページで使い回さない（縦読みで話が進まない）
     seen = {}
     for idx, slide in enumerate(slides, start=1):

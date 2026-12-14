@@ -4210,6 +4210,362 @@ def render_sequence_diagram(slide, theme, data, deck, page):
                  align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
 
 
+# --- 構成系・範囲・時間割の追加型（2026-12-14） -----------------------------
+
+def _arch_label(item):
+    if isinstance(item, str):
+        return item
+    return item.get("label") or item.get("head") or item.get("name") or ""
+
+
+def _arch_box(slide, theme, x, y, w, h, label, note="", fill=None, border=None,
+              label_color=None):
+    add_rect(slide, theme, x, y, w, h, fill if fill is not None else theme.c["white"],
+             rounded=True, line=border if border is not None else theme.c["primary"])
+    color = label_color or theme.c["primary"]
+    if note:
+        add_text(slide, theme, x + 0.12, y + 0.05, w - 0.24, h * 0.55, label,
+                 size=13.5, bold=True, color=color, align=PP_ALIGN.CENTER,
+                 anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+        add_text(slide, theme, x + 0.12, y + h * 0.58, w - 0.24, h * 0.38, note,
+                 size=10.5, color=theme.c["muted"], align=PP_ALIGN.CENTER,
+                 anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+    else:
+        add_text(slide, theme, x + 0.12, y, w - 0.24, h, label, size=13.5, bold=True,
+                 color=color, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE,
+                 line_spacing=1.1)
+
+
+def _chip_width(text):
+    return min(2.3, max(0.7, 0.155 * len(str(text)) + 0.3))
+
+
+def _link_chip(slide, theme, cx, cy, text):
+    if not text:
+        return
+    w = _chip_width(text)
+    add_rect(slide, theme, cx - w / 2, cy - 0.17, w, 0.34, theme.c["white"],
+             rounded=True, line=theme.c["muted"])
+    add_text(slide, theme, cx - w / 2 + 0.05, cy - 0.17, w - 0.1, 0.34, text,
+             size=10.5, bold=True, color=theme.c["muted"], align=PP_ALIGN.CENTER,
+             anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.0)
+
+
+def _place_chips(slide, theme, drawn):
+    """接続ラベルのチップ同士が重ならないよう、近いものを上下にずらして置く。"""
+    items = [(cx, cy, text) for cx, cy, text in drawn if text]
+    items.sort(key=lambda item: item[1])
+    placed = []
+    for cx, cy, text in items:
+        w = _chip_width(text)
+        moved = True
+        while moved:
+            moved = False
+            for px, py, pw in placed:
+                if abs(cx - px) < (w + pw) / 2 and abs(cy - py) < 0.375:
+                    cy = py + 0.4
+                    moved = True
+        placed.append((cx, cy, w))
+        _link_chip(slide, theme, cx, cy, text)
+
+
+def _box_edge(src, dst):
+    """src/dst: (x, y, w, h, group)。向きに応じた接続点（始点, 終点）を返す。"""
+    sx, sy, sw, sh, sg = src
+    tx, ty, tw, th, tg = dst
+    if tg > sg:
+        return (sx + sw, sy + sh / 2), (tx, ty + th / 2)
+    if tg < sg:
+        return (sx, sy + sh / 2), (tx + tw, ty + th / 2)
+    if ty >= sy:
+        return (sx + sw / 2, sy + sh), (tx + tw / 2, ty)
+    return (sx + sw / 2, sy), (tx + tw / 2, ty + th)
+
+
+def render_architecture_mesh(slide, theme, data, deck, page):
+    """技術構成図: 区画ごとに箱を並べ、箱同士の接続で仕組みを示す。
+    zones:[{label,boxes[{label,note?}]}], links:[{from,to,label?}]（from/toはboxのlabel）"""
+    y = header(slide, theme, data)
+    zones = data["zones"]
+    links = data.get("links", [])
+    top = y + 0.12
+    avail_h = H - top - 0.85
+    gap = 0.4
+    zone_w = (CONTENT_W - gap * (len(zones) - 1)) / len(zones)
+    band_h = 0.52
+    max_boxes = max((len(z.get("boxes", [])) for z in zones), default=1) or 1
+    box_gap = 0.22
+    inner_h = avail_h - band_h - 0.38
+    box_h = min(1.0, (inner_h - box_gap * (max_boxes - 1)) / max_boxes)
+    positions = {}
+    for i, zone in enumerate(zones):
+        zx = MARGIN + i * (zone_w + gap)
+        add_rect(slide, theme, zx, top, zone_w, avail_h, theme.c["light"], rounded=True)
+        add_rect(slide, theme, zx, top, zone_w, band_h, theme.c["primary"], rounded=True)
+        add_rect(slide, theme, zx, top + band_h - 0.12, zone_w, 0.12, theme.c["primary"])
+        add_text(slide, theme, zx + 0.15, top, zone_w - 0.3, band_h, zone["label"],
+                 size=14.5, bold=True, color=theme.c["white"], align=PP_ALIGN.CENTER,
+                 anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+        for j, box in enumerate(zone.get("boxes", [])):
+            bx = zx + 0.22
+            by = top + band_h + 0.2 + j * (box_h + box_gap)
+            positions[_arch_label(box)] = (bx, by, zone_w - 0.44, box_h, i, j)
+    drawn = []
+    for link in links:
+        src = positions.get(link.get("from"))
+        dst = positions.get(link.get("to"))
+        if not src or not dst:
+            continue
+        if src[4] == dst[4] and abs(src[5] - dst[5]) > 1:
+            # 同じ区画で離れた箱同士は、区画右側の余白を通してつなぐ（途中の箱を跨がない）
+            zone_right = MARGIN + src[4] * (zone_w + gap) + zone_w
+            channel_x = zone_right - 0.11
+            y1 = src[1] + src[3] / 2
+            y2 = dst[1] + dst[3] / 2
+            add_line(slide, theme, src[0] + src[2], y1, channel_x, y1,
+                     theme.c["accent"], width=1.75)
+            add_line(slide, theme, channel_x, y1, channel_x, y2,
+                     theme.c["accent"], width=1.75)
+            add_line(slide, theme, channel_x, y2, dst[0] + dst[2], y2,
+                     theme.c["accent"], width=1.75, arrow=True)
+            drawn.append((channel_x, (y1 + y2) / 2, link.get("label", "")))
+            continue
+        (x1, y1), (x2, y2) = _box_edge(src[:5], dst[:5])
+        add_line(slide, theme, x1, y1, x2, y2, theme.c["accent"], width=1.75, arrow=True)
+        drawn.append(((x1 + x2) / 2, (y1 + y2) / 2, link.get("label", "")))
+    for i, zone in enumerate(zones):
+        for box in zone.get("boxes", []):
+            bx, by, bw, bh = positions[_arch_label(box)][:4]
+            _arch_box(slide, theme, bx, by, bw, bh, _arch_label(box),
+                      box.get("note", "") if isinstance(box, dict) else "")
+    _place_chips(slide, theme, drawn)
+
+
+def render_architecture_bridge(slide, theme, data, deck, page):
+    """上下連携図: 上段と下段の区画の要素が縦の連携でつながる。
+    upper/lower:{label,items[]}, bridges:[{upper_item,lower_item,label}]"""
+    y = header(slide, theme, data)
+    top = y + 0.12
+    avail_h = H - top - 0.85
+    zone_h = 1.75
+    channel_h = avail_h - zone_h * 2
+    sides = []
+    for side, key in enumerate(("upper", "lower")):
+        zone = data[key]
+        zy = top + side * (zone_h + channel_h)
+        add_rect(slide, theme, MARGIN, zy, CONTENT_W, zone_h, theme.c["light"],
+                 rounded=True)
+        add_rect(slide, theme, MARGIN + 0.25, zy + 0.16, 0.13, 0.13, theme.c["accent"])
+        add_text(slide, theme, MARGIN + 0.5, zy + 0.08, CONTENT_W - 0.8, 0.4,
+                 zone["label"], size=14.5, bold=True, color=theme.c["primary"])
+        sides.append((zy, [_arch_label(it) for it in zone.get("items", [])]))
+    cols = max(len(sides[0][1]), len(sides[1][1]), 1)
+    col_w = (CONTENT_W - 0.5) / cols
+    box_w = min(2.5, col_w - 0.35)
+    box_h = 0.88
+    positions = {}
+    for side, (zy, labels) in enumerate(sides):
+        for j, label in enumerate(labels):
+            cx = MARGIN + 0.25 + col_w * j + col_w / 2
+            by = zy + 0.62
+            positions[(side, label)] = (cx - box_w / 2, by, box_w, box_h)
+    drawn = []
+    for bridge in data.get("bridges", []):
+        src = positions.get((0, bridge.get("upper_item")))
+        dst = positions.get((1, bridge.get("lower_item")))
+        if not src or not dst:
+            continue
+        x1, y1 = src[0] + src[2] / 2, src[1] + src[3]
+        x2, y2 = dst[0] + dst[2] / 2, dst[1]
+        add_line(slide, theme, x1, y1, x2, y2, theme.c["accent"], width=1.75, arrow=True)
+        drawn.append(((x1 + x2) / 2, (y1 + y2) / 2, bridge.get("label", "")))
+    for (side, label), (bx, by, bw, bh) in positions.items():
+        _arch_box(slide, theme, bx, by, bw, bh, label)
+    _place_chips(slide, theme, drawn)
+
+
+def render_architecture_boundary(slide, theme, data, deck, page):
+    """境界構成図: 自社の枠の中の部品と枠の外の相手、枠をまたぐ流れを示す。
+    inside/outside:[{label,note?}], flows:[{from,to,label,kind?}]（kind: value|money）"""
+    y = header(slide, theme, data)
+    top = y + 0.12
+    avail_h = H - top - 0.85
+    frame_x, frame_w = MARGIN, 7.7
+    add_rect(slide, theme, frame_x, top, frame_w, avail_h, theme.c["light"],
+             rounded=True, line=theme.c["primary"])
+    band_w = min(3.4, max(1.8, 0.22 * len(data["inside_label"]) + 0.6))
+    add_rect(slide, theme, frame_x + 0.25, top + 0.22, band_w, 0.5,
+             theme.c["primary"], rounded=True)
+    add_text(slide, theme, frame_x + 0.35, top + 0.22, band_w - 0.2, 0.5,
+             data["inside_label"], size=14.5, bold=True, color=theme.c["white"],
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+    positions = {}
+    inside = data.get("inside", [])
+    cols = 2 if len(inside) >= 3 else max(1, len(inside))
+    rows = max(1, math.ceil(len(inside) / cols))
+    area_x, area_y = frame_x + 0.3, top + 0.95
+    area_w, area_h = frame_w - 0.6, avail_h - 1.2
+    gap = 0.25
+    box_w = (area_w - gap * (cols - 1)) / cols
+    box_h = min(1.05, (area_h - gap * (rows - 1)) / rows)
+    for j, box in enumerate(inside):
+        bx = area_x + (j % cols) * (box_w + gap)
+        by = area_y + (j // cols) * (box_h + gap)
+        positions[_arch_label(box)] = (bx, by, box_w, box_h, 0)
+    outside = data.get("outside", [])
+    out_x = frame_x + frame_w + 0.55
+    out_w = CONTENT_W - frame_w - 0.55
+    out_h = 0.95
+    out_gap = 0.35
+    total_h = len(outside) * out_h + max(0, len(outside) - 1) * out_gap
+    out_y = top + max(0.0, (avail_h - total_h) / 2)
+    for j, box in enumerate(outside):
+        by = out_y + j * (out_h + out_gap)
+        positions[_arch_label(box)] = (out_x, by, out_w, out_h, 1)
+    flows = data.get("flows", [])
+    pair_count = {}
+    for flow in flows:
+        key = tuple(sorted((flow.get("from"), flow.get("to"))))
+        pair_count[key] = pair_count.get(key, 0) + 1
+    pair_seen = {}
+    drawn = []
+    for flow in flows:
+        src = positions.get(flow.get("from"))
+        dst = positions.get(flow.get("to"))
+        if not src or not dst:
+            continue
+        key = tuple(sorted((flow.get("from"), flow.get("to"))))
+        idx = pair_seen.get(key, 0)
+        pair_seen[key] = idx + 1
+        offset = (idx - (pair_count[key] - 1) / 2) * 0.24
+        money = flow.get("kind") == "money"
+        color = theme.c["muted"] if money else theme.c["accent"]
+        dash = "dash" if money else None
+        if src[4] != dst[4]:
+            # 枠をまたぐ流れは、枠と相手の間の余白を通して折る（枠内の箱を跨がない）
+            channel_x = frame_x + frame_w + 0.275
+            if src[4] == 0:
+                x1, y1 = src[0] + src[2], src[1] + src[3] / 2 + offset
+                x2, y2 = dst[0], dst[1] + dst[3] / 2 + offset
+            else:
+                x1, y1 = src[0], src[1] + src[3] / 2 + offset
+                x2, y2 = dst[0] + dst[2], dst[1] + dst[3] / 2 + offset
+            add_line(slide, theme, x1, y1, channel_x, y1, color, width=1.75, dash=dash)
+            add_line(slide, theme, channel_x, y1, channel_x, y2, color, width=1.75,
+                     dash=dash)
+            add_line(slide, theme, channel_x, y2, x2, y2, color, width=1.75,
+                     dash=dash, arrow=True)
+            drawn.append((channel_x, (y1 + y2) / 2, flow.get("label", "")))
+            continue
+        (x1, y1), (x2, y2) = _box_edge(src, dst)
+        y1 += offset
+        y2 += offset
+        add_line(slide, theme, x1, y1, x2, y2, color, width=1.75, dash=dash, arrow=True)
+        drawn.append(((x1 + x2) / 2, (y1 + y2) / 2, flow.get("label", "")))
+    for box in inside:
+        bx, by, bw, bh, _ = positions[_arch_label(box)]
+        _arch_box(slide, theme, bx, by, bw, bh, _arch_label(box),
+                  box.get("note", "") if isinstance(box, dict) else "")
+    for box in outside:
+        bx, by, bw, bh, _ = positions[_arch_label(box)]
+        _arch_box(slide, theme, bx, by, bw, bh, _arch_label(box),
+                  box.get("note", "") if isinstance(box, dict) else "",
+                  fill=theme.c["white"], border=theme.c["muted"])
+    _place_chips(slide, theme, drawn)
+
+
+def render_nested_boxes(slide, theme, data, deck, page):
+    """入れ子範囲図: 四角の包含で範囲の絞り込みを示す。layers:[{label,value,note?}] 外側から内側の順"""
+    y = header(slide, theme, data)
+    layers = data["layers"]
+    top = y + 0.15
+    diag_w, diag_h = 6.9, H - top - 1.35
+    n = len(layers)
+    step_x = diag_w * 0.17
+    step_y = diag_h * 0.2
+    shades = _shades(theme, 6)
+    for i, layer in enumerate(layers):
+        x = MARGIN
+        cy = top + i * step_y
+        w = diag_w - i * step_x
+        h = diag_h - i * step_y
+        fill = shades[int(round((n - 1 - i) * 5 / max(n, 1)))] if n > 1 else theme.c["primary"]
+        add_rect(slide, theme, x, cy, w, h, fill, rounded=True)
+        dark = fill == theme.c["primary"] or i == n - 1
+        text_color = theme.c["white"] if dark else theme.c["primary"]
+        if i == n - 1:
+            add_text(slide, theme, x + 0.2, cy + h / 2 - 0.55, w - 0.4, 0.45,
+                     layer["label"], size=15, bold=True, color=text_color,
+                     align=PP_ALIGN.CENTER)
+            add_text(slide, theme, x + 0.2, cy + h / 2 - 0.05, w - 0.4, 0.6,
+                     str(layer.get("value", "")), size=22, bold=True, color=text_color,
+                     align=PP_ALIGN.CENTER)
+        else:
+            add_text(slide, theme, x + 0.25, cy + 0.08, w - 0.5, 0.4, layer["label"],
+                     size=13.5, bold=True, color=text_color)
+            add_text(slide, theme, x + 0.25, cy + 0.42, w - 0.5, 0.45,
+                     str(layer.get("value", "")), size=17, bold=True, color=text_color)
+    caption = data.get("caption", "面積は定量ではなく、範囲の包含関係を表す")
+    add_text(slide, theme, MARGIN, top + diag_h + 0.08, diag_w, 0.35, caption,
+             size=11, color=theme.c["muted"])
+    lx = MARGIN + diag_w + 0.5
+    lw = CONTENT_W - diag_w - 0.5
+    row_h = min(1.25, diag_h / n)
+    for i, layer in enumerate(layers):
+        ry = top + i * row_h
+        fill = shades[int(round((n - 1 - i) * 5 / max(n, 1)))] if n > 1 else theme.c["primary"]
+        add_rect(slide, theme, lx, ry + 0.12, 0.3, 0.3, fill, rounded=True)
+        add_text(slide, theme, lx + 0.5, ry, lw - 0.5, 0.42, layer["label"], size=15,
+                 bold=True, color=theme.c["primary"])
+        value_text = str(layer.get("value", ""))
+        note_text = layer.get("note", "")
+        add_text(slide, theme, lx + 0.5, ry + 0.44, lw - 0.5, 0.45, value_text,
+                 size=15, bold=True, color=theme.c["accent"])
+        if note_text:
+            add_text(slide, theme, lx + 0.5, ry + 0.82, lw - 0.5, 0.4, note_text,
+                     size=11.5, color=theme.c["muted"])
+
+
+def render_timetable(slide, theme, data, deck, page):
+    """時間割: 1日の時刻順の予定。events:[{time,label,note?}]"""
+    y = header(slide, theme, data)
+    events = data["events"]
+    top = y + 0.15
+    avail_h = H - top - 0.85
+    row_h = avail_h / max(len(events), 1)
+    axis_x = MARGIN + 1.6
+    add_line(slide, theme, axis_x, top + row_h / 2, axis_x,
+             top + row_h * (len(events) - 0.5), theme.c["light"], width=4.5)
+    card_x = axis_x + 0.45
+    card_w = CONTENT_W - (card_x - MARGIN)
+    for i, ev in enumerate(events):
+        cy = top + i * row_h
+        center = cy + row_h / 2
+        add_text(slide, theme, MARGIN, cy, 1.35, row_h, ev["time"], size=14, bold=True,
+                 color=theme.c["primary"], align=PP_ALIGN.RIGHT,
+                 anchor=MSO_ANCHOR.MIDDLE)
+        add_circle(slide, theme, axis_x, center, 0.22, theme.c["primary"])
+        add_rect(slide, theme, card_x, cy + 0.05, card_w, row_h - 0.1,
+                 theme.c["light"] if i % 2 == 0 else theme.c["white"],
+                 rounded=True, line=None if i % 2 == 0 else theme.c["muted"])
+        note = ev.get("note", "")
+        if note and row_h >= 0.62:
+            add_text(slide, theme, card_x + 0.25, cy + 0.07, card_w - 0.5, row_h * 0.5,
+                     ev["label"], size=14.5, bold=True, color=theme.c["text"],
+                     anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+            add_text(slide, theme, card_x + 0.25, cy + row_h * 0.52, card_w - 0.5,
+                     row_h * 0.42, note, size=11.5, color=theme.c["muted"],
+                     anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+        else:
+            add_text(slide, theme, card_x + 0.25, cy, card_w * 0.55, row_h, ev["label"],
+                     size=14, bold=True, color=theme.c["text"],
+                     anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+            if note:
+                add_text(slide, theme, card_x + card_w * 0.6, cy, card_w * 0.37, row_h,
+                         note, size=11.5, color=theme.c["muted"],
+                         anchor=MSO_ANCHOR.MIDDLE, line_spacing=1.1)
+
+
 RENDERERS = {
     "cover": render_cover,
     "agenda": render_agenda,
@@ -4336,6 +4692,11 @@ RENDERERS = {
     "value_creation": render_value_creation,
     "materiality": render_materiality,
     "sequence_diagram": render_sequence_diagram,
+    "architecture_mesh": render_architecture_mesh,
+    "architecture_bridge": render_architecture_bridge,
+    "architecture_boundary": render_architecture_boundary,
+    "nested_boxes": render_nested_boxes,
+    "timetable": render_timetable,
 }
 
 NO_FOOTER = {"cover", "section", "section_agenda", "back_cover", "appendix_divider", "message_page", "quote_page", "question_page"}

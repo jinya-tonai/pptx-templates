@@ -1,6 +1,6 @@
 {
- "version": "0.9.3",
- "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全125種レンダラー実装済み（自由描画・コンサル任意機能含む）。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
+ "version": "0.10.0",
+ "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全130種レンダラー実装済み（自由描画・コンサル任意機能含む）。各型は use_when（使う時）・avoid_when（使わない時）・must_have（必須要素）・count（個数の目安）で選び分ける。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
  "canvas": {
   "ratio": "16:9",
   "width_in": 13.333,
@@ -30,6 +30,12 @@
    "name": "表紙",
    "category": "導入",
    "use_when": "デッキの1枚目",
+   "avoid_when": "デッキの途中や章の区切りには使わない（章扉はsection）",
+   "must_have": [
+    "資料の題名が一目で分かるタイトル",
+    "日付・宛先などのmetaは必要なときだけ"
+   ],
+   "count": "1デッキに1枚",
    "slots": {
     "title": "必須",
     "subtitle": "任意",
@@ -45,6 +51,12 @@
    "name": "アジェンダ",
    "category": "導入",
    "use_when": "章立てが3〜6個あるとき",
+   "avoid_when": "章が2つ以下、または章立て自体が無い短い資料では置かない",
+   "must_have": [
+    "章名の並びが本文の順序と一致する",
+    "現在地を示す場合はsection_agendaと役割を分ける"
+   ],
+   "count": "章は3〜6個",
    "slots": {
     "items": "必須・文字列配列（3〜6）",
     "title": "任意"
@@ -59,6 +71,12 @@
    "name": "章扉",
    "category": "導入",
    "use_when": "章の切り替わり",
+   "avoid_when": "本文が10枚以下で章分けが不要な資料では置かない",
+   "must_have": [
+    "章名",
+    "章番号は全体の章立てと一致させる"
+   ],
+   "count": "章の数だけ",
    "slots": {
     "title": "必須",
     "number": "任意",
@@ -74,6 +92,13 @@
    "name": "結論＋箇条書き",
    "category": "本文",
    "use_when": "1スライド1メッセージの基本形。タイトル＝結論（リード文）",
+   "avoid_when": "根拠が数字中心で図にした方が速いときはグラフ型に変える",
+   "must_have": [
+    "結論を言い切るタイトル",
+    "箇条書きは見出しと根拠の対",
+    "1ポチ1文で句点なし"
+   ],
+   "count": "箇条書き3〜5点",
    "slots": {
     "title": "必須",
     "message": "任意",
@@ -90,6 +115,12 @@
    "name": "2列比較",
    "category": "比較",
    "use_when": "現行vs提案、A案vsB案",
+   "avoid_when": "比較対象が3つ以上あるときはevaluation_tableかtableに変える",
+   "must_have": [
+    "左右で観点がそろった項目",
+    "どちらを推すかの結論（verdict）"
+   ],
+   "count": "対象2つ、項目は各3〜5点",
    "slots": {
     "title": "必須",
     "left": "{head,bullets[]}",
@@ -107,6 +138,12 @@
    "name": "3カード",
    "category": "本文",
    "use_when": "施策・論点・特徴を3つ並べる",
+   "avoid_when": "項目が3つでないときは無理に3つに寄せずmessage_bulletsやpillarsに変える",
+   "must_have": [
+    "同格の3項目",
+    "各項目に見出しと説明"
+   ],
+   "count": "3枚固定",
    "slots": {
     "title": "必須",
     "cards": "{head,body}×3"
@@ -121,6 +158,12 @@
    "name": "KPI・大きな数字",
    "category": "数値",
    "use_when": "成果・規模・目標を数字で見せる",
+   "avoid_when": "推移や内訳を見せたいときはline_chartやstacked_barに変える",
+   "must_have": [
+    "数字の単位と対象期間",
+    "数字が何を意味するかの一言"
+   ],
+   "count": "指標2〜4個",
    "slots": {
     "title": "必須",
     "metrics": "{value,label,note?}×2〜4"
@@ -135,6 +178,12 @@
    "name": "プロセス（横ステップ）",
    "category": "流れ",
    "use_when": "手順・フェーズ3〜5段階",
+   "avoid_when": "段数が6つを超える、または分岐があるときはworkflow_flowやdecision_flowに変える",
+   "must_have": [
+    "順序が一方向に決まっている段",
+    "各段の見出しと説明"
+   ],
+   "count": "3〜5段",
    "slots": {
     "title": "必須",
     "steps": "{head,body}×3〜5"
@@ -150,6 +199,12 @@
    "name": "タイムライン",
    "category": "流れ",
    "use_when": "時期とマイルストーン",
+   "avoid_when": "日付の精度が月単位で済む計画全体像はarrow_timelineやganttに変える",
+   "must_have": [
+    "時期と出来事の対",
+    "時系列が一方向"
+   ],
+   "count": "出来事3〜6件",
    "slots": {
     "title": "必須",
     "events": "{when,head,body?}×3〜6"
@@ -165,6 +220,12 @@
    "name": "表（比較表）",
    "category": "数値",
    "use_when": "項目×観点の整理。選択肢の違いを一目で",
+   "avoid_when": "行が9行を超える、または数字の大小が主眼のときは分割するかbar_tableに変える",
+   "must_have": [
+    "列見出しが観点を表す",
+    "出所"
+   ],
+   "count": "行は8行まで、列は5列まで",
    "slots": {
     "title": "必須",
     "headers": "必須",
@@ -183,6 +244,13 @@
    "name": "棒グラフ",
    "category": "数値",
    "use_when": "カテゴリの差を見せる。項目名が長ければ横棒",
+   "avoid_when": "項目名が長いときはhorizontal_bar、割合が主眼のときはpie_chartやstacked_barに変える",
+   "must_have": [
+    "比較の基準がそろったカテゴリ",
+    "出所",
+    "注目カテゴリの強調は1つまで"
+   ],
+   "count": "カテゴリは8件まで",
    "slots": {
     "title": "必須",
     "categories": "必須",
@@ -201,6 +269,12 @@
    "name": "レイヤー図（構成図）",
    "category": "図解",
    "use_when": "システム構成を層で示す",
+   "avoid_when": "層の間で接続や連携の向きが主眼のときはarchitecture_meshやarchitecture_bridgeに変える",
+   "must_have": [
+    "層の順序に意味がある（上位から下位など）",
+    "各層の中身が同格の要素"
+   ],
+   "count": "層は2〜5段、各層の要素は5個まで",
    "slots": {
     "title": "必須",
     "layers": "{head,items[]}×2〜5"
@@ -215,6 +289,12 @@
    "name": "2×2マトリクス（象限）",
    "category": "図解",
    "use_when": "2軸で分類・優先順位付け",
+   "avoid_when": "対象を点で置いて位置を比べたいときはmatrix_plotに変える",
+   "must_have": [
+    "2軸のラベル",
+    "4象限それぞれの意味"
+   ],
+   "count": "象限4つ固定",
    "slots": {
     "title": "必須",
     "x_label": "必須",
@@ -232,6 +312,12 @@
    "name": "まとめ＋次アクション",
    "category": "締め",
    "use_when": "最終スライド。結論再掲と誰がいつまでに何を",
+   "avoid_when": "決める事項自体が未決のときはdecisionに変える",
+   "must_have": [
+    "結論の再掲",
+    "誰が・いつまでに・何をするかの対"
+   ],
+   "count": "アクションは4件まで",
    "slots": {
     "summary": "必須（文字列 or {head,body}[]）",
     "actions": "{who,what,when}[]"
@@ -247,6 +333,12 @@
    "name": "エグゼクティブサマリー",
    "category": "導入",
    "use_when": "偉い人はこの1枚しか読まない。要旨は文で",
+   "avoid_when": "読み手が本文まで読む前提の資料では冒頭の要約ページとして置かない",
+   "must_have": [
+    "現状・課題・打ち手・効果の筋が通る行",
+    "要旨は文で書く"
+   ],
+   "count": "行は3〜4行",
    "slots": {
     "title": "必須",
     "rows": "{label,head,body}×3〜4（現状/課題/打ち手/効果）"
@@ -262,6 +354,12 @@
    "name": "ピラミッド構造",
    "category": "本文",
    "use_when": "結論はこれ、根拠は3つ",
+   "avoid_when": "根拠が3つに絞れないときはmessage_bulletsに変える",
+   "must_have": [
+    "結論1つ",
+    "根拠3つとその裏付け"
+   ],
+   "count": "根拠3つ固定",
    "slots": {
     "title": "必須",
     "conclusion": "必須",
@@ -279,6 +377,12 @@
    "name": "個票（顧客像・事例）",
    "category": "本文",
    "use_when": "1対象1枚、全部同じ形で並べる。顧客像・国別・事例別",
+   "avoid_when": "複数対象を横並びで比べたいときはsegment_rowsやtableに変える",
+   "must_have": [
+    "1対象の像が立つ見出しと説明",
+    "他の個票と形をそろえる"
+   ],
+   "count": "1枚に1対象",
    "slots": {
     "title": "必須",
     "quote": "任意・本人の本音",
@@ -295,6 +399,12 @@
    "name": "カスタマージャーニー",
    "category": "流れ",
    "use_when": "気持ちの上下と、各場面の打ち手",
+   "avoid_when": "気持ちの起伏が無い単なる手順はprocessに変える",
+   "must_have": [
+    "場面ごとの気持ちの上下",
+    "場面ごとの打ち手"
+   ],
+   "count": "場面は4〜6件",
    "slots": {
     "title": "必須",
     "steps": "{head,emotion(-2..2),action?}[]"
@@ -309,6 +419,12 @@
    "name": "現状とあるべき姿",
    "category": "比較",
    "use_when": "同じ登場人物を左右両方に置くのがコツ",
+   "avoid_when": "現状と理想で登場人物が変わるときはcomparisonに変える",
+   "must_have": [
+    "左右に同じ登場人物",
+    "現状から理想への打ち手"
+   ],
+   "count": "左右各3〜5点",
    "slots": {
     "title": "必須",
     "actors": "任意",
@@ -326,6 +442,12 @@
    "name": "比喩の図",
    "category": "図解",
    "use_when": "氷山・道・階段など絵1枚で構造を一望。部位にラベルを付け線で結ぶ",
+   "avoid_when": "正確な数値や手順を伝えるページでは使わず図解型やグラフ型に変える",
+   "must_have": [
+    "比喩の部位と主張の対応",
+    "部位ごとのラベル"
+   ],
+   "count": "部位は3〜6件",
    "slots": {
     "title": "必須",
     "metaphor": "必須（iceberg/road/stairs等）",
@@ -341,6 +463,13 @@
    "name": "アンケート＋声",
    "category": "数値",
    "use_when": "数字でどれだけ、声でなぜ",
+   "avoid_when": "回答数が少なく割合に意味を持たせられないときは声だけのquote_pageに変える",
+   "must_have": [
+    "回答数（n）",
+    "数字と声の対応",
+    "出所"
+   ],
+   "count": "声は2〜3件",
    "slots": {
     "title": "必須",
     "categories": "必須",
@@ -358,6 +487,13 @@
    "name": "論証テーブル",
    "category": "数値",
    "use_when": "左から右へ読むと結論まで1本の筋。右端は意味合い欄、基準行は灰色",
+   "avoid_when": "結論までの筋が1本でないときはtableに変える",
+   "must_have": [
+    "右端の意味合い欄",
+    "基準行が分かること",
+    "出所"
+   ],
+   "count": "行は6行まで",
    "slots": {
     "title": "必須",
     "headers": "必須（最後は意味合い）",
@@ -374,6 +510,12 @@
    "name": "仮説と検証",
    "category": "比較",
    "use_when": "調べる前の仮説（左・白）と答え（右・濃色）を同じ行数で",
+   "avoid_when": "仮説と答えの行数がそろわないときはmessage_bulletsに変える",
+   "must_have": [
+    "仮説と検証結果の行対応",
+    "調べる前の仮説であること"
+   ],
+   "count": "行は3〜5行",
    "slots": {
     "title": "必須",
     "rows": "{hypothesis,finding}[]"
@@ -388,6 +530,13 @@
    "name": "評価表（ハーベイボール/○×）",
    "category": "比較",
    "use_when": "印の濃さで評価。推奨列をハイライト、価格行を下に",
+   "avoid_when": "評価の根拠が定性だけで印の濃さに意味を持たせられないときはcomparisonに変える",
+   "must_have": [
+    "評価観点",
+    "推奨案の明示",
+    "価格行は下に置く"
+   ],
+   "count": "案は2〜4案、観点は6件まで",
    "slots": {
     "title": "必須",
     "options": "必須・案の配列",
@@ -406,6 +555,13 @@
    "name": "ヒートマップ",
    "category": "数値",
    "use_when": "濃淡で偏りを見つける。濃い領域を優先",
+   "avoid_when": "値の絶対量を比べたいときはbar_tableに変える",
+   "must_have": [
+    "行・列のラベル",
+    "濃淡の意味（大きいほど濃い等）",
+    "出所"
+   ],
+   "count": "行・列とも8件まで",
    "slots": {
     "title": "必須",
     "row_labels": "必須",
@@ -423,6 +579,13 @@
    "name": "イシューツリー",
    "category": "図解",
    "use_when": "答えるべき問いをMECEに分解。末端に効果量を付けると強い",
+   "avoid_when": "分解がMECEにならないときは論点を整理し直してから使う",
+   "must_have": [
+    "答えるべき問い",
+    "漏れと重なりのない分解",
+    "末端の効果量はあれば付ける"
+   ],
+   "count": "枝は2〜4本、末端は合計12件まで",
    "slots": {
     "title": "必須",
     "root": "必須",
@@ -439,6 +602,12 @@
    "name": "KPIツリー",
    "category": "図解",
    "use_when": "目標を現場指標へ落とす（売上=客数×単価）",
+   "avoid_when": "指標同士が掛け算で結びつかないときはdecomposition_treeに変える",
+   "must_have": [
+    "目標と現場指標の演算関係",
+    "各指標の定義"
+   ],
+   "count": "枝は2〜4本、末端は合計12件まで",
    "slots": {
     "title": "必須",
     "root": "必須",
@@ -454,6 +623,12 @@
    "name": "分解ツリー",
    "category": "図解",
    "use_when": "全体を漏れなく重ならずに分ける。末端に件数と割合",
+   "avoid_when": "因果や順序が主眼のときはissue_treeやprocessに変える",
+   "must_have": [
+    "全体と部分の包含関係",
+    "末端の件数や割合"
+   ],
+   "count": "枝は2〜4本、末端は合計12件まで",
    "slots": {
     "title": "必須",
     "root": "必須",
@@ -469,6 +644,12 @@
    "name": "業務フロー",
    "category": "流れ",
    "use_when": "仕事の順序と詰まり（滞留）を示す",
+   "avoid_when": "担当ごとの受け渡しが主眼のときはswimlaneに変える",
+   "must_have": [
+    "仕事の順序",
+    "詰まりの位置は滞留の根拠とセット"
+   ],
+   "count": "段は4〜7段",
    "slots": {
     "title": "必須",
     "steps": "{head,note?}[]",
@@ -484,6 +665,12 @@
    "name": "スイムレーン",
    "category": "流れ",
    "use_when": "担当ごとの流れ。レーンをまたぐ受け渡しが見える",
+   "avoid_when": "担当が1つだけの流れはworkflow_flowに変える",
+   "must_have": [
+    "担当（レーン）",
+    "レーンをまたぐ受け渡しが見える順序"
+   ],
+   "count": "レーンは2〜4本、段は8段まで",
    "slots": {
     "title": "必須",
     "lanes": "必須・担当配列",
@@ -499,6 +686,12 @@
    "name": "ロジックモデル",
    "category": "図解",
    "use_when": "投入→活動→成果→影響。どこで成果が出るか",
+   "avoid_when": "段階が4つに収まらないときはprocessに変える",
+   "must_have": [
+    "投入から影響までの4段階",
+    "成果が出る段階の明示"
+   ],
+   "count": "4段階固定",
    "slots": {
     "title": "必須",
     "stages": "{head,body}×4",
@@ -514,6 +707,12 @@
    "name": "因果ループ",
    "category": "図解",
    "use_when": "要因が互いに強め合う好循環を可視化",
+   "avoid_when": "要因が一方向にしか効かないときはpremise_conclusionに変える",
+   "must_have": [
+    "要因同士の相互作用",
+    "循環の向き"
+   ],
+   "count": "要因は3〜4個",
    "slots": {
     "title": "必須",
     "nodes": "{head}×3〜4",
@@ -530,6 +729,12 @@
    "name": "ベン図",
    "category": "図解",
    "use_when": "共通点と違い。重なりが狙い目",
+   "avoid_when": "重なり自体に意味が無いときはcomparisonに変える",
+   "must_have": [
+    "2つの円の見出し",
+    "重なりの共通部分"
+   ],
+   "count": "円は2つ固定",
    "slots": {
     "title": "必須",
     "left": "{head,body}",
@@ -546,6 +751,12 @@
    "name": "ファネル",
    "category": "図解",
    "use_when": "段階ごとの離脱（認知→検討→商談→受注）",
+   "avoid_when": "段階ごとの数値が無く離脱を語れないときはprocessに変える",
+   "must_have": [
+    "段階の順序",
+    "各段階の数値または割合"
+   ],
+   "count": "段階は3〜5段",
    "slots": {
     "title": "必須",
     "stages": "{head,value?}×3〜5"
@@ -561,6 +772,12 @@
    "name": "3C分析",
    "category": "図解",
    "use_when": "顧客・競合・自社、中央に勝ち筋",
+   "avoid_when": "勝ち筋を言えないときは3Cの形だけ置かずmessage_bulletsに戻す",
+   "must_have": [
+    "顧客・競合・自社の3視点",
+    "中央の勝ち筋"
+   ],
+   "count": "3視点固定、各視点3〜4点",
    "slots": {
     "title": "必須",
     "customer": "{bullets[]}",
@@ -578,6 +795,12 @@
    "name": "マッキンゼーの7S",
    "category": "図解",
    "use_when": "組織のハード（戦略・構造・仕組み）とソフト（スタイル・人材・スキル）、中央に共通の価値観",
+   "avoid_when": "組織の現状把握が目的でないときは使わない",
+   "must_have": [
+    "6要素の状態",
+    "中央の共通の価値観"
+   ],
+   "count": "要素6つ固定",
    "slots": {
     "title": "必須",
     "items": "{head,status}×6（戦略/組織構造/仕組み/スキル/人材/スタイル）",
@@ -593,6 +816,12 @@
    "name": "バリューチェーン",
    "category": "図解",
    "use_when": "支援活動（上）と主活動（下）、費用割合と競合比の強さ",
+   "avoid_when": "費用割合や競合比の根拠が無いときはlayersに変える",
+   "must_have": [
+    "主活動と支援活動の区分",
+    "費用割合と強さの根拠"
+   ],
+   "count": "主活動は3〜5件、支援活動は4件まで",
    "slots": {
     "title": "必須",
     "support": "文字列[]",
@@ -609,6 +838,12 @@
    "name": "2×2マトリクス（プロット）",
    "category": "図解",
    "use_when": "施策を番号付きで位置に置く。右上=すぐやる",
+   "avoid_when": "軸に数値の裏付けが無く位置が恣意的になるときはmatrixに変える",
+   "must_have": [
+    "2軸のラベル",
+    "点の番号と項目名の対応"
+   ],
+   "count": "項目は10件まで",
    "slots": {
     "title": "必須",
     "x_label": "必須",
@@ -626,6 +861,12 @@
    "name": "バブルチャート",
    "category": "数値",
    "use_when": "3つの数字を1枚で（x・y・円の大きさ）。目安線と注釈付き",
+   "avoid_when": "3つ目の数字（大きさ）に意味が無いときはscatterに変える",
+   "must_have": [
+    "x・y・大きさの3指標の定義",
+    "出所"
+   ],
+   "count": "点は10件まで",
    "slots": {
     "title": "必須",
     "x_label": "必須",
@@ -646,6 +887,12 @@
    "name": "BCGマトリクス",
    "category": "図解",
    "use_when": "花形・問題児・金のなる木・負け犬。資金の移動を矢印で",
+   "avoid_when": "事業が2つ以下で資金配分の話にならないときは使わない",
+   "must_have": [
+    "相対シェアと成長率の根拠",
+    "資金の移動の向き"
+   ],
+   "count": "事業は4〜8件",
    "slots": {
     "title": "必須",
     "points": "{label,x(相対シェア),y(成長率),size}[]"
@@ -660,6 +907,12 @@
    "name": "GE・マッキンゼー9ブロック",
    "category": "図解",
    "use_when": "4つの箱で足りない時の9つ。投資/選んで投資/回収・撤退で色分け",
+   "avoid_when": "4象限で足りるときはmatrix_plotに変える",
+   "must_have": [
+    "2軸のラベル",
+    "投資判断の色分けの意味"
+   ],
+   "count": "事業は6〜10件",
    "slots": {
     "title": "必須",
     "x_label": "必須",
@@ -676,6 +929,13 @@
    "name": "マリメッコ図（面積図）",
    "category": "数値",
    "use_when": "幅=市場の大きさ、高さ=シェア。狙う区画を枠で囲む",
+   "avoid_when": "市場の大きさとシェアの両方に根拠が無いときはstacked_barに変える",
+   "must_have": [
+    "幅と高さの意味",
+    "狙う区画の明示",
+    "出所"
+   ],
+   "count": "列は3〜6列",
    "slots": {
     "title": "必須",
     "columns": "{head,total,segments[{label,pct,highlight?}]}[]"
@@ -691,6 +951,13 @@
    "name": "折れ線グラフ",
    "category": "数値",
    "use_when": "時系列の変化を語る。主役1本を濃く、他は灰、直接ラベル",
+   "avoid_when": "時点が2つだけのときはslope_chartに変える",
+   "must_have": [
+    "時系列の軸",
+    "主役の系列は1本に絞る",
+    "出所"
+   ],
+   "count": "時点は12件まで、系列は4本まで",
    "slots": {
     "title": "必須",
     "categories": "必須",
@@ -708,6 +975,12 @@
    "name": "スロープグラフ",
    "category": "数値",
    "use_when": "2時点の変化を2本の縦線だけで。順位の入れ替わりが見える",
+   "avoid_when": "時点が3つ以上あるときはline_chartに変える",
+   "must_have": [
+    "2時点のラベル",
+    "順位の入れ替わりが見える並び"
+   ],
+   "count": "項目は8件まで",
    "slots": {
     "title": "必須",
     "left_label": "必須",
@@ -724,6 +997,13 @@
    "name": "積み上げ棒／100%積み上げ棒",
    "category": "数値",
    "use_when": "全体と構成比を同時／割合の移り変わり。合計ラベルを上に",
+   "avoid_when": "構成比より絶対量の推移が主眼のときはline_chartに変える",
+   "must_have": [
+    "全体と内訳の対応",
+    "合計の表示",
+    "出所"
+   ],
+   "count": "カテゴリは8件まで、系列は5本まで",
    "slots": {
     "title": "必須",
     "categories": "必須",
@@ -742,6 +1022,12 @@
    "name": "円グラフ",
    "category": "数値",
    "use_when": "全体に占める割合。項目は5つまで、それ以上は棒に",
+   "avoid_when": "項目が6つ以上あるときはbar_chartに変える",
+   "must_have": [
+    "全体に占める割合であること",
+    "出所"
+   ],
+   "count": "項目は5件まで",
    "slots": {
     "title": "必須",
     "items": "{label,value}[]"
@@ -756,6 +1042,13 @@
    "name": "ウォーターフォール（滝）",
    "category": "数値",
    "use_when": "増減の内訳。決算説明の定番。増は青、減は橙、始点終点は濃色",
+   "avoid_when": "増減の内訳に根拠が無いときはbar_chartに変える",
+   "must_have": [
+    "始点と終点",
+    "増減の内訳",
+    "出所"
+   ],
+   "count": "内訳は7件まで",
    "slots": {
     "title": "必須",
     "start": "{label,value}",
@@ -774,6 +1067,13 @@
    "name": "パレート図",
    "category": "数値",
    "use_when": "重点課題を絞り込む。上位2項目に集中",
+   "avoid_when": "重点を絞る判断が目的でないときはbar_chartに変える",
+   "must_have": [
+    "降順の並び",
+    "上位への集中が分かる累積",
+    "出所"
+   ],
+   "count": "項目は10件まで",
    "slots": {
     "title": "必須",
     "items": "{label,value}[]（降順）"
@@ -788,6 +1088,12 @@
    "name": "散布図",
    "category": "数値",
    "use_when": "二つの指標の関係を見る",
+   "avoid_when": "2指標の関係に仮説が無いときは使わない",
+   "must_have": [
+    "x・y軸の定義",
+    "出所"
+   ],
+   "count": "点は20件まで",
    "slots": {
     "title": "必須",
     "x_label": "必須",
@@ -804,6 +1110,12 @@
    "name": "フットボールフィールド",
    "category": "数値",
    "use_when": "算定方法ごとの価値の幅と提示額ライン（買収資料）",
+   "avoid_when": "算定方法が1つだけのときは使わない",
+   "must_have": [
+    "方法ごとの価値の幅",
+    "提示額などの基準ライン"
+   ],
+   "count": "方法は3〜5件",
    "slots": {
     "title": "必須",
     "rows": "{head,note?,low,high}[]",
@@ -819,6 +1131,12 @@
    "name": "トルネード図（感度分析）",
    "category": "数値",
    "use_when": "前提を1つずつ動かした時の振れ幅。影響の大きい順",
+   "avoid_when": "前提を1つずつ動かす感度分析でないときは使わない",
+   "must_have": [
+    "基準値",
+    "影響の大きい順の並び"
+   ],
+   "count": "前提は5〜8件",
    "slots": {
     "title": "必須",
     "base": "必須・基準値",
@@ -834,6 +1152,12 @@
    "name": "コストカーブ（限界削減費用）",
    "category": "数値",
    "use_when": "幅=削減量、高さ=単価。マイナスは節約で元が取れる。どれから手を付けるか一目で",
+   "avoid_when": "削減量と単価の両方に根拠が無いときは使わない",
+   "must_have": [
+    "幅と高さの意味",
+    "手を付ける順序"
+   ],
+   "count": "項目は8件まで",
    "slots": {
     "title": "必須",
     "items": "{label,width,cost}[]（cost昇順）"
@@ -848,6 +1172,12 @@
    "name": "経験曲線",
    "category": "数値",
    "use_when": "生産量が2倍になるたび単価が一定率下がる（両対数）",
+   "avoid_when": "生産量と単価の実績が無いときは使わない",
+   "must_have": [
+    "両対数であることの注記",
+    "実績点の出所"
+   ],
+   "count": "点は6〜12件",
    "slots": {
     "title": "必須",
     "points": "{x,y,label?}[]"
@@ -862,6 +1192,13 @@
    "name": "ロードマップ（時期×対象マトリクス）",
    "category": "流れ",
    "use_when": "時期の矢羽根の下に対象ごとの行。マスの濃淡で浸透度・力の入れ所",
+   "avoid_when": "時期の区切りが無いときはganttやprocessに変える",
+   "must_have": [
+    "時期の軸",
+    "対象ごとの行",
+    "濃淡の意味"
+   ],
+   "count": "時期は3〜5区分、行は6行まで",
    "slots": {
     "title": "必須",
     "periods": "必須",
@@ -877,6 +1214,12 @@
    "name": "ガントチャート",
    "category": "流れ",
    "use_when": "横軸期間・縦軸業務。今日線・クリティカルパス・マイルストーン◆",
+   "avoid_when": "作業同士の前後関係が無い単なる一覧はtableに変える",
+   "must_have": [
+    "期間の軸",
+    "今日線やマイルストーンの基準日"
+   ],
+   "count": "業務は10件まで",
    "slots": {
     "title": "必須",
     "periods": "必須",
@@ -896,6 +1239,12 @@
    "name": "アロータイムライン",
    "category": "流れ",
    "use_when": "大きな矢印上に期間とフェーズ。順番が明確な計画の全体像",
+   "avoid_when": "各フェーズの説明が長いときはvertical_timelineに変える",
+   "must_have": [
+    "期間とフェーズの対応",
+    "順序が一方向"
+   ],
+   "count": "フェーズは3〜5件",
    "slots": {
     "title": "必須",
     "events": "{when,head,body?}×3〜5"
@@ -910,6 +1259,12 @@
    "name": "縦型タイムライン",
    "category": "流れ",
    "use_when": "上から下へ。文章を横に広く使え説明量を確保",
+   "avoid_when": "1日の時刻順の予定はtimetableに変える",
+   "must_have": [
+    "時期と出来事の対",
+    "説明は出来事ごとに閉じる"
+   ],
+   "count": "出来事は3〜5件",
    "slots": {
     "title": "必須",
     "events": "{when,head,body?}×3〜5"
@@ -924,6 +1279,12 @@
    "name": "フェーズマップ",
    "category": "流れ",
    "use_when": "4フェーズを2段ジグザグ。完了条件を明示",
+   "avoid_when": "フェーズが4つでないときはprocessやphase_detailに変える",
+   "must_have": [
+    "各フェーズの完了条件",
+    "時期の表示"
+   ],
+   "count": "4フェーズ固定",
    "slots": {
     "title": "必須",
     "phases": "{when,head,body,done}×4"
@@ -938,6 +1299,12 @@
    "name": "階段型ステップ図",
    "category": "流れ",
    "use_when": "成熟ステップ。段ごとに番号・動詞・整備ポイント。成果の積み上がり",
+   "avoid_when": "段の順序に成熟の意味が無いときはprocessに変える",
+   "must_have": [
+    "段ごとの番号と動詞",
+    "整備ポイント"
+   ],
+   "count": "3〜5段",
    "slots": {
     "title": "必須",
     "steps": "{head,en?,body?,points[]}×3〜5"
@@ -953,6 +1320,12 @@
    "name": "サイクル型",
    "category": "流れ",
    "use_when": "円環配置、中央に最終目標、各フェーズにOUTPUT。PDCA・反復改善",
+   "avoid_when": "戻る矢印に実態が無いときはprocessに変える",
+   "must_have": [
+    "中央の最終目標",
+    "各フェーズのOUTPUT"
+   ],
+   "count": "4フェーズ固定",
    "slots": {
     "title": "必須",
     "goal": "必須・中央",
@@ -968,6 +1341,12 @@
    "name": "同心円拡大型ロードマップ",
    "category": "流れ",
    "use_when": "円弧を重ね事業領域が外へ広がる。中長期の成長計画",
+   "avoid_when": "事業領域の広がりでないときはgrowth_curve_roadmapに変える",
+   "must_have": [
+    "中心から外への広がりの順序",
+    "時期"
+   ],
+   "count": "3フェーズ固定",
    "slots": {
     "title": "必須",
     "phases": "{when,head,bullets[]}×3"
@@ -982,6 +1361,12 @@
    "name": "成長曲線型ロードマップ",
    "category": "流れ",
    "use_when": "右肩上がり曲線に沿って到達時期とフェーズ。将来性・期待感",
+   "avoid_when": "将来性の根拠が無いときはtimelineに変える",
+   "must_have": [
+    "到達時期とフェーズの対応",
+    "曲線は定量でない旨"
+   ],
+   "count": "フェーズは3〜4件",
    "slots": {
     "title": "必須",
     "phases": "{when,head,bullets[]}×3〜4"
@@ -996,6 +1381,12 @@
    "name": "グロースアロー型",
    "category": "流れ",
    "use_when": "フェーズを積層し上向き矢印で貫く。創業→全国→海外",
+   "avoid_when": "積層の順序に意味が無いときはarrow_timelineに変える",
+   "must_have": [
+    "フェーズの積層順序",
+    "時期"
+   ],
+   "count": "3フェーズ固定",
    "slots": {
     "title": "必須",
     "phases": "{when,body}×3"
@@ -1010,6 +1401,12 @@
    "name": "全体マップ（論点とページ対応）",
    "category": "資料の枠",
    "use_when": "論点と該当ページを冒頭で一望させる。本文10枚以下・論点1つでは置かない",
+   "avoid_when": "本文が10枚以下、または論点が1つのときは置かない",
+   "must_have": [
+    "論点と該当ページの対応",
+    "論点の並びが本文順"
+   ],
+   "count": "論点は3〜6件",
    "slots": {
     "rows": "[{head, body?, page?}] 3〜6行"
    },
@@ -1023,6 +1420,12 @@
    "name": "章扉（アジェンダ再掲）",
    "category": "資料の枠",
    "use_when": "本文11枚以上の章の区切り。章一覧を置き現在の章だけ強調",
+   "avoid_when": "本文が11枚未満の資料ではsectionで足りる",
+   "must_have": [
+    "章一覧",
+    "現在の章の強調"
+   ],
+   "count": "章は6件まで",
    "slots": {
     "title": "章名",
     "number": "章番号?",
@@ -1039,6 +1442,12 @@
    "name": "裏表紙",
    "category": "資料の枠",
    "use_when": "締め。結論を残したまま質疑を受ける。出典・クレジットはここに1行",
+   "avoid_when": "結論が残っていない締めには使わずnext_actionsで締める",
+   "must_have": [
+    "締めの一文",
+    "出典・クレジットは1行に収める"
+   ],
+   "count": "1デッキに1枚",
    "slots": {
     "title": "締めの一文",
     "body": "補足?",
@@ -1054,6 +1463,12 @@
    "name": "単一チャート＋意味合い",
    "category": "グラフ",
    "use_when": "左に棒グラフ、右にSo what。事実の図だけで終えない",
+   "avoid_when": "意味合いを言えないグラフだけのページには使わずbar_chartに戻す",
+   "must_have": [
+    "グラフと意味合いの対応",
+    "出所"
+   ],
+   "count": "意味合いは2〜4点",
    "slots": {
     "categories": "[項目]",
     "series": "[{name, values}]",
@@ -1070,6 +1485,12 @@
    "name": "大型数値＋読み取り",
    "category": "グラフ",
    "use_when": "数値を行に並べ右に読み取り。推移でなく水準を見せるとき",
+   "avoid_when": "推移を見せたいときはline_chartに変える",
+   "must_have": [
+    "数値の単位と対象",
+    "読み取りの一言"
+   ],
+   "count": "行は3〜5行",
    "slots": {
     "rows": "[{label, value, unit?, body?, highlight?}] 3〜5行"
    },
@@ -1083,6 +1504,12 @@
    "name": "軸ボックスの表",
    "category": "表",
    "use_when": "行の名前を左の塗り箱で示し右に観点の列。何を・誰が・いつ・効果の比較",
+   "avoid_when": "行の名前が観点にならないときはtableに変える",
+   "must_have": [
+    "左の軸ボックス",
+    "列見出しの観点"
+   ],
+   "count": "行は6行まで、列は5列まで",
    "slots": {
     "headers": "[列見出し]",
     "rows": "[{head, cells[], highlight?}]"
@@ -1097,6 +1524,12 @@
    "name": "前提→帰結の2カラム",
    "category": "因果",
    "use_when": "左に事実・前提、右に帰結。強い因果のときだけ三角を置く",
+   "avoid_when": "因果が弱いときは三角を置かずmessage_bulletsに変える",
+   "must_have": [
+    "前提（事実）と帰結の対応",
+    "前提の根拠"
+   ],
+   "count": "左右各3〜4点",
    "slots": {
     "left": "{head, bullets}",
     "right": "{head, bullets}"
@@ -1111,6 +1544,12 @@
    "name": "課題と打ち手の対応",
    "category": "因果",
    "use_when": "課題と打ち手を行で対応させる",
+   "avoid_when": "課題と打ち手が1対1で対応しないときはmessage_bulletsに変える",
+   "must_have": [
+    "課題と打ち手の行対応",
+    "左右の見出しで課題と打ち手を区別する"
+   ],
+   "count": "行は3〜5行",
    "slots": {
     "rows": "[{issue, action}] 3〜5行",
     "left_head": "?",
@@ -1126,6 +1565,12 @@
    "name": "主張パネル＋根拠",
    "category": "因果",
    "use_when": "左の濃色パネルに主張、右に根拠。章の各論の入口",
+   "avoid_when": "主張の根拠が数字中心のときはchart_insightに変える",
+   "must_have": [
+    "主張1つ",
+    "根拠の箇条書き"
+   ],
+   "count": "根拠は2〜4点",
    "slots": {
     "claim": "主張",
     "claim_body": "補足?",
@@ -1141,6 +1586,12 @@
    "name": "提言の柱",
    "category": "提言",
    "use_when": "互いに独立した打ち手を柱として並べる。数は材料で決める",
+   "avoid_when": "打ち手同士に順序や依存があるときはprocessに変える",
+   "must_have": [
+    "互いに独立した柱",
+    "各柱の打ち手"
+   ],
+   "count": "柱は2〜4本",
    "slots": {
     "pillars": "[{head, bullets}] 2〜4本"
    },
@@ -1154,6 +1605,13 @@
    "name": "意思決定ページ",
    "category": "提言",
    "use_when": "この会議で決める事項・選択肢・推奨・決めた後の進め方",
+   "avoid_when": "決める事項が複数に割れるときは1事項1枚に分ける",
+   "must_have": [
+    "決めること",
+    "選択肢と推奨",
+    "決めた後の進め方"
+   ],
+   "count": "1枚に1事項",
    "slots": {
     "decision": "決めること",
     "options": "bullets",
@@ -1170,6 +1628,12 @@
    "name": "付録の区切り",
    "category": "資料の枠",
    "use_when": "本編と付録の間に挟む区切り",
+   "avoid_when": "付録が無い資料では置かない",
+   "must_have": [
+    "付録であることの明示",
+    "本編の結論と混ざらない配置"
+   ],
+   "count": "1デッキに1枚",
    "slots": {
     "title": "付録",
     "body": "補足?"
@@ -1184,6 +1648,12 @@
    "name": "円環フレームワーク",
    "category": "図解",
    "use_when": "中心概念＋円環セグメントで要素分解。右に説明リスト",
+   "avoid_when": "要素に順序があるときはcycleに変える",
+   "must_have": [
+    "中心概念",
+    "円環セグメントと説明の対応"
+   ],
+   "count": "要素は3〜6件",
    "slots": {
     "center": "中心概念",
     "items": "[{head, body}] 3〜6要素"
@@ -1198,6 +1668,12 @@
    "name": "ハブ＆スポーク",
    "category": "図解",
    "use_when": "中心から要素へ線で接続。順序も包含もなく関係だけ示す",
+   "avoid_when": "要素間に順序や包含があるときはprocessやnested_boxesに変える",
+   "must_have": [
+    "中心概念",
+    "中心と要素の関係"
+   ],
+   "count": "要素は3〜6件",
    "slots": {
     "center": "中心概念",
     "items": "[{head, body}] 3〜6要素"
@@ -1212,6 +1688,12 @@
    "name": "4点パネルグリッド",
    "category": "図解",
    "use_when": "軸のない2×2に対等な4項目。変化・方法・原則の提示",
+   "avoid_when": "項目が4つでないときはthree_cardsやmessage_bulletsに変える",
+   "must_have": [
+    "対等な4項目",
+    "軸を持たない並び"
+   ],
+   "count": "4点固定",
    "slots": {
     "items": "[{head, body}] 4点"
    },
@@ -1225,6 +1707,12 @@
    "name": "鏡像比較（中央軸）",
    "category": "比較",
    "use_when": "中央に観点ラベル、左右に2対象を鏡像配置",
+   "avoid_when": "観点が左右でそろわないときはcomparisonに変える",
+   "must_have": [
+    "中央の観点ラベル",
+    "左右の鏡像配置"
+   ],
+   "count": "行は3〜6行",
    "slots": {
     "left_head": "左対象",
     "right_head": "右対象",
@@ -1240,6 +1728,12 @@
    "name": "料金プラン比較",
    "category": "比較",
    "use_when": "プランを列に並べ価格を最大表示、推奨プランを強調",
+   "avoid_when": "プランが4つを超えるときはtableに変える",
+   "must_have": [
+    "価格の最大表示",
+    "推奨プランの明示"
+   ],
+   "count": "プランは2〜4件",
    "slots": {
     "plans": "[{head, price, unit?, features[], recommended?}]"
    },
@@ -1253,6 +1747,12 @@
    "name": "メッセージ／ビジョンページ",
    "category": "資料の枠",
    "use_when": "理念・姿勢を伝える中盤ページ。挨拶・代表メッセージにも",
+   "avoid_when": "情報伝達が目的のページでは使わない",
+   "must_have": [
+    "キャッチコピー1つ",
+    "署名は発信者が必要なときだけ"
+   ],
+   "count": "1枚に1メッセージ",
    "slots": {
     "label": "英字ラベル?",
     "title": "キャッチコピー",
@@ -1269,6 +1769,12 @@
    "name": "写真グリッド",
    "category": "紹介",
    "use_when": "写真を分割・グリッド配置。オフィス・拠点・製品紹介（色面は写真プレースホルダ）",
+   "avoid_when": "写真が内容を語らないときは置かず本文型に変える",
+   "must_have": [
+    "写真ごとの見出し",
+    "配置の格子がそろうこと"
+   ],
+   "count": "写真は4〜8枚",
    "slots": {
     "items": "[{head, body?}]",
     "cols": "列数?"
@@ -1283,6 +1789,12 @@
    "name": "単一比率ドーナツ",
    "category": "グラフ",
    "use_when": "1つの割合を主役にする。2つ並べて率の対比も",
+   "avoid_when": "割合が複数並んで比較が主眼のときはallocation_donutsに変える",
+   "must_have": [
+    "割合の分母が分かること",
+    "割合が何の割合かの一言"
+   ],
+   "count": "1〜3個",
    "slots": {
     "items": "[{head, value(%), body?, highlight?}] 1〜3個"
    },
@@ -1296,6 +1808,12 @@
    "name": "KPIダッシュボード",
    "category": "グラフ",
    "use_when": "左に達成率ゲージ、右に推移グラフ。進捗報告",
+   "avoid_when": "進捗報告でない単発の数字はkpiに変える",
+   "must_have": [
+    "達成率の分母",
+    "推移の軸"
+   ],
+   "count": "ゲージ1つ＋推移1本",
    "slots": {
     "gauge": "{head, value(%)}",
     "categories": "[項目]",
@@ -1312,6 +1830,12 @@
    "name": "セグメント行プロファイル",
    "category": "紹介",
    "use_when": "層ごとの人物像・特徴を行で描く。顧客セグメント・習熟度層",
+   "avoid_when": "層の切り口が1つでないときはtableに変える",
+   "must_have": [
+    "層ごとの人物像・特徴",
+    "行の形をそろえる"
+   ],
+   "count": "行は3〜5行",
    "slots": {
     "rows": "[{label?, head, body}] 3〜5行"
    },
@@ -1325,6 +1849,12 @@
    "name": "大型数値グリッド（By the numbers）",
    "category": "グラフ",
    "use_when": "大きな数値＋1行説明を格子状に。調査結果の冒頭要約",
+   "avoid_when": "数字同士に関係があるときはchart_insightに変える",
+   "must_have": [
+    "大きな数値と1行説明の対",
+    "数字の単位と対象"
+   ],
+   "count": "項目は4〜8件",
    "slots": {
     "items": "[{value, head, highlight?}]",
     "cols": "列数?"
@@ -1339,6 +1869,12 @@
    "name": "目次＋Fast facts",
    "category": "資料の枠",
    "use_when": "目次の右に大きな数字を併置",
+   "avoid_when": "目次だけで足りる資料ではagendaに変える",
+   "must_have": [
+    "章立てとページの対応",
+    "数字は目次の補助に留める"
+   ],
+   "count": "章は6件まで、数字は4件まで",
    "slots": {
     "chapters": "[{head, page?}]",
     "facts": "[{value, head}]",
@@ -1354,6 +1890,12 @@
    "name": "引用ページ",
    "category": "紹介",
    "use_when": "大きな引用符＋発言＋氏名・役職。章の締めや声の提示",
+   "avoid_when": "発言の出典が確認できないときは使わない",
+   "must_have": [
+    "発言の引用",
+    "氏名と役職"
+   ],
+   "count": "1枚に1引用",
    "slots": {
     "quote": "発言",
     "name": "氏名",
@@ -1369,6 +1911,13 @@
    "name": "調査概要（方法論）",
    "category": "資料の枠",
    "use_when": "特大n＋属性内訳。サーベイ資料の冒頭か巻末",
+   "avoid_when": "調査でない資料では置かない",
+   "must_have": [
+    "回答者数（n）",
+    "調査方法の説明",
+    "属性内訳"
+   ],
+   "count": "属性は4件まで",
    "slots": {
     "n": "回答者数",
     "n_label": "?",
@@ -1385,6 +1934,12 @@
    "name": "Nつの発見（列カード）",
    "category": "要約",
    "use_when": "冒頭サマリーを色帯の列カードで。巻末の提言と対にする",
+   "avoid_when": "発見が3つ未満のときはmessage_bulletsに変える",
+   "must_have": [
+    "列ごとの発見の見出し",
+    "巻末の提言との対応"
+   ],
+   "count": "列は3〜6列",
    "slots": {
     "items": "[{head, body?}] 3〜6列"
    },
@@ -1398,6 +1953,13 @@
    "name": "黒パネル結論＋チャート",
    "category": "グラフ",
    "use_when": "左1/3に結論文、右2/3にチャート（BCG Slideshow基本型）",
+   "avoid_when": "結論文が言えないときはchart_insightに変える",
+   "must_have": [
+    "左の結論文",
+    "右のチャートとの対応",
+    "出所"
+   ],
+   "count": "チャート1本",
    "slots": {
     "claim": "結論文",
     "claim_body": "補足?",
@@ -1414,6 +1976,12 @@
    "name": "At a Glance要約",
    "category": "要約",
    "use_when": "デック1行＋三角マーカー箇条書き3点（Bain型）",
+   "avoid_when": "要約が3点に収まらないときはexec_summaryに変える",
+   "must_have": [
+    "1行要約",
+    "箇条書き3点"
+   ],
+   "count": "箇条書きは3点（最大4点）",
    "slots": {
     "deck": "1行要約?",
     "bullets": "[{head, body?}] 3点目安"
@@ -1428,6 +1996,12 @@
    "name": "ダンベル増分チャート",
    "category": "グラフ",
    "use_when": "◆—◆で「なし→あり」の増分を濃淡表示（McKinsey型）",
+   "avoid_when": "増分の前後が同一指標でないときは使わない",
+   "must_have": [
+    "なし→ありの対",
+    "凡例"
+   ],
+   "count": "行は5〜8行",
    "slots": {
     "rows": "[{head, from, to, label?}]",
     "legend": "凡例?"
@@ -1442,6 +2016,12 @@
    "name": "効果矢印",
    "category": "因果",
    "use_when": "現状→大きな矢印に変化量→結果。DX効果・コスト削減の訴求",
+   "avoid_when": "変化量の根拠が無いときはcomparisonに変える",
+   "must_have": [
+    "現状と結果の対",
+    "中央の変化量"
+   ],
+   "count": "左右各3点まで",
    "slots": {
     "before_head": "現状",
     "before": "bullets",
@@ -1459,6 +2039,12 @@
    "name": "拡大円（市場規模）",
    "category": "グラフ",
    "use_when": "小→大の円で規模の成長を示す",
+   "avoid_when": "包含関係を示したいときはnested_boxesに変える",
+   "must_have": [
+    "小から大への順序",
+    "各円の数値"
+   ],
+   "count": "円は3〜4個",
    "slots": {
     "items": "[{head, value}] 3〜4個"
    },
@@ -1472,6 +2058,12 @@
    "name": "チーム紹介グリッド",
    "category": "紹介",
    "use_when": "顔写真・氏名・役職・紹介文の複数人グリッド",
+   "avoid_when": "紹介文が長い人物が混ざるときはprofile_cardに分ける",
+   "must_have": [
+    "氏名と役職",
+    "顔写真の格子をそろえる"
+   ],
+   "count": "メンバーは4〜8名",
    "slots": {
     "members": "[{name, role?, body?}]",
     "cols": "列数?"
@@ -1487,6 +2079,12 @@
    "name": "操作手順ガイド",
    "category": "図解",
    "use_when": "画面キャプチャ＋赤枠注釈＋番号付き手順。ツール導入・マニュアル",
+   "avoid_when": "実画面が無いときはprocessに変える",
+   "must_have": [
+    "画面キャプチャ",
+    "赤枠注釈と番号手順の対応"
+   ],
+   "count": "手順は5件まで",
    "slots": {
     "image_label": "画像の説明?",
     "annotations": "[{head, x, y, w?}] 位置は0〜1",
@@ -1502,6 +2100,12 @@
    "name": "フェーズ詳細ページ",
    "category": "図解",
    "use_when": "循環・工程の1要素を1枚に展開。全体図と色を対応させる連作",
+   "avoid_when": "全体図との連作でない単発ページはmessage_bulletsに変える",
+   "must_have": [
+    "全体図と色の対応",
+    "現在地の表示"
+   ],
+   "count": "1枚に1フェーズ",
    "slots": {
     "letter": "頭文字",
     "phase_head": "フェーズ名",
@@ -1519,6 +2123,13 @@
    "name": "判定フローチャート",
    "category": "流れ",
    "use_when": "YES/NOの条件分岐を順にたどり結論に振り分ける。税務・法務・稟議要否・対象可否の判定",
+   "avoid_when": "分岐が2つ以上に枝分かれするときはfreeformか表に変える",
+   "must_have": [
+    "開始条件",
+    "YES/NOの分岐と出口",
+    "全通過時の結論"
+   ],
+   "count": "条件は3〜5件",
    "slots": {
     "title": "必須",
     "start": "開始ラベル",
@@ -1535,6 +2146,12 @@
    "name": "二択対比フロー",
    "category": "比較",
    "use_when": "やる/やらない、対応する/しないで因果の連鎖がどう分岐するか2行で対照",
+   "avoid_when": "二択でない比較はcomparisonに変える",
+   "must_have": [
+    "中央軸のラベル",
+    "2行の因果の連鎖"
+   ],
+   "count": "2行固定、各行4段まで",
    "slots": {
     "title": "必須",
     "axis_label": "中央軸のラベル",
@@ -1550,6 +2167,13 @@
    "name": "課題＋定量根拠",
    "category": "本文",
    "use_when": "左に課題の叙述、右に根拠数値カードを縦積み。提案資料の背景ページ",
+   "avoid_when": "定量根拠が無い課題ページはmessage_bulletsに変える",
+   "must_have": [
+    "課題の叙述",
+    "根拠数値カード",
+    "出所"
+   ],
+   "count": "課題は3件まで、数値は4件まで",
    "slots": {
     "title": "必須",
     "issues": "{head,body}[]",
@@ -1565,6 +2189,12 @@
    "name": "問いかけページ",
    "category": "導入",
    "use_when": "章・節の冒頭で問いを1つだけ大きく提示し、次ページ以降で答える",
+   "avoid_when": "次ページ以降で答えない問いは置かない",
+   "must_have": [
+    "問い1つ",
+    "章・節の冒頭であること"
+   ],
+   "count": "1枚に1問い",
    "slots": {
     "question": "必須",
     "label": "既定Question",
@@ -1580,6 +2210,12 @@
    "name": "配分ドーナツ列",
    "category": "数値",
    "use_when": "複数要素の構成比・配分率を小さなドーナツの横並びで比較",
+   "avoid_when": "配分の合計が100%にならないときはdonut_ratioに変える",
+   "must_have": [
+    "配分率の合計",
+    "各要素の意味"
+   ],
+   "count": "要素は3〜4件",
    "slots": {
     "title": "必須",
     "items": "{label,pct,body?}×3〜4"
@@ -1594,6 +2230,12 @@
    "name": "自由描画（核の1枚）",
    "category": "図解",
    "use_when": "資料の核になる概念図・全体像。型に当てはめず内容から図を設計する。定型部分は型、核は自由描画",
+   "avoid_when": "定型部分まで自由描画にせず型に寄せる",
+   "must_have": [
+    "核になる概念図であること",
+    "座標と文字が編集可能な図形で構成されること"
+   ],
+   "count": "1デッキに核の1枚が目安",
    "slots": {
     "title": "必須",
     "shapes": "{kind:rect|circle|text|line|arrow,x,y,w,h,text,fill,color,size,bold,align,x2,y2}[]（座標インチ、色はテーマキーかHEX）"
@@ -1608,6 +2250,13 @@
    "name": "バー表",
    "category": "表",
    "use_when": "複数指標を行でそろえ、セル内バーで値の大きさも比べる",
+   "avoid_when": "指標が1つだけのときはhorizontal_barに変える",
+   "must_have": [
+    "行でそろえた指標",
+    "セル内バーの尺度",
+    "出所"
+   ],
+   "count": "行は8行まで、列は4列まで",
    "slots": {
     "title": "必須",
     "body": "{title,columns:[{head,unit?}],rows:[{head,cells:[数値|data_ref],highlight?,note?}]}"
@@ -1622,6 +2271,12 @@
    "name": "計算ブリッジ",
    "category": "数値",
    "use_when": "推定値の入力・演算・結果・前提を一枚で示す",
+   "avoid_when": "演算の前提を書けないときは使わない",
+   "must_have": [
+    "入力・演算・結果の対応",
+    "前提の一覧"
+   ],
+   "count": "項は5件まで",
    "slots": {
     "title": "必須",
     "body": "{title,terms:[{label,value|data_ref,op?,caption?}],assumptions[]}"
@@ -1636,6 +2291,12 @@
    "name": "推定モデル",
    "category": "数値",
    "use_when": "前提表と感度トルネードで、推定を動かす入力を示す",
+   "avoid_when": "感度を示す根拠が無いときはcalculation_bridgeに変える",
+   "must_have": [
+    "前提表",
+    "結果を動かす入力の明示"
+   ],
+   "count": "入力は5件まで",
    "slots": {
     "title": "必須",
     "body": "{title,drivers:[{head,value|data_ref,basis,low,high}],result:{label,value|data_ref},base}"
@@ -1650,6 +2311,12 @@
    "name": "施策ワンページャー",
    "category": "提案",
    "use_when": "施策の狙い・効果・実行・責任者・時期を同型で示す",
+   "avoid_when": "施策が複数あるときは1施策1枚に分ける",
+   "must_have": [
+    "狙いと効果",
+    "実行・責任者・時期"
+   ],
+   "count": "1枚に1施策、行は6行まで",
    "slots": {
     "title": "必須",
     "body": "{title,code?,aim,impact?,rows:[{head,body?,result?,owner?,timing?}]}"
@@ -1664,6 +2331,12 @@
    "name": "組織図",
    "category": "図解",
    "use_when": "報告線、新設・変更、主な役割を示す",
+   "avoid_when": "報告線でなく業務の流れが主眼のときはswimlaneに変える",
+   "must_have": [
+    "報告線の親子関係",
+    "新設・変更の区別"
+   ],
+   "count": "階層は3段まで、1段の箱は6件まで",
    "slots": {
     "title": "必須",
     "body": "{title,nodes:[{id,label,sub?,parent?,status?,count?}],roles?}"
@@ -1678,6 +2351,12 @@
    "name": "勢力図",
    "category": "比較",
    "use_when": "事業者・機能の配置と空白を示す",
+   "avoid_when": "配置の軸に根拠が無いときは使わない",
+   "must_have": [
+    "事業者・機能の配置",
+    "空白の明示"
+   ],
+   "count": "区分は3〜5件",
    "slots": {
     "title": "必須",
     "body": "{title,segments:[{label,items[],note?}],marked?,us?,hedge?}"
@@ -1692,6 +2371,13 @@
    "name": "日本タイル地図",
    "category": "図解",
    "use_when": "都道府県別の値・強調・上位を比較する",
+   "avoid_when": "都道府県別の値が無いときは使わない",
+   "must_have": [
+    "都道府県ごとの値",
+    "強調の根拠",
+    "出所"
+   ],
+   "count": "強調は5県まで",
    "slots": {
     "title": "必須",
     "body": "{title,values:{都道府県:数値|data_ref},highlight?,callouts?,unit_line?}"
@@ -1706,6 +2392,13 @@
    "name": "積み上げ面グラフ",
    "category": "グラフ",
    "use_when": "構成比の長期推移を示す",
+   "avoid_when": "構成比の長期推移でないときはstacked_barに変える",
+   "must_have": [
+    "時系列の軸",
+    "系列の合計が全体になること",
+    "出所"
+   ],
+   "count": "系列は5本まで",
    "slots": {
     "title": "必須",
     "body": "{title,categories,series:[{name,values}]}"
@@ -1720,6 +2413,13 @@
    "name": "調査結果バー",
    "category": "グラフ",
    "use_when": "設問文・回答分布・n数を自己完結させる",
+   "avoid_when": "設問文とn数を出せないときはbar_chartに変える",
+   "must_have": [
+    "設問文",
+    "回答分布",
+    "回答数（n）"
+   ],
+   "count": "行は6行まで",
    "slots": {
     "title": "必須",
     "body": "{title,question,rows:[{head,value,highlight?,note?}],n?}"
@@ -1734,6 +2434,12 @@
    "name": "パネル構図",
    "category": "本文",
    "use_when": "同じ主張を2〜4証拠で支え、幅比で主従を付ける",
+   "avoid_when": "証拠が1つだけのときはclaim_panelに変える",
+   "must_have": [
+    "同じ主張を支える証拠",
+    "幅比による主従"
+   ],
+   "count": "パネルは2〜4枚",
    "slots": {
     "title": "必須",
     "body": "{title,panels:[{head,unit_line?,big_value?,bullets?,delta?}],widths?}"
@@ -1748,6 +2454,12 @@
    "name": "会社概要",
    "category": "構成",
    "use_when": "会社紹介資料の基本情報ページ。左に項目表、右に事業概要と数字",
+   "avoid_when": "事業の物語が主眼のときはbusiness_modelやcase_studyに変える",
+   "must_have": [
+    "基本情報の項目表",
+    "事業概要と数字"
+   ],
+   "count": "項目は4〜8件、数字は4件まで",
    "slots": {
     "title": "必須",
     "rows": "{label,value}[] 4〜8件",
@@ -1765,6 +2477,13 @@
    "name": "導入事例",
    "category": "事業内容",
    "use_when": "顧客の課題→施策→効果を1枚で。効果は数字で大きく",
+   "avoid_when": "効果を数字で示せないときはprofile_cardに変える",
+   "must_have": [
+    "顧客の属性",
+    "課題→施策→効果の筋",
+    "効果の数字"
+   ],
+   "count": "効果は3件まで",
    "slots": {
     "title": "必須",
     "client": "{name,industry?,scale?,period?,voice?}",
@@ -1782,6 +2501,12 @@
    "name": "ビジネスモデル",
    "category": "事業内容",
    "use_when": "提供側→自社→顧客の価値と対価の流れ",
+   "avoid_when": "関係者が3者を超えるときはarchitecture_boundaryに変える",
+   "must_have": [
+    "提供側・自社・顧客の3者",
+    "価値と対価の向き"
+   ],
+   "count": "3者固定",
    "slots": {
     "title": "必須",
     "left": "{head,body}",
@@ -1801,6 +2526,12 @@
    "name": "Q&A",
    "category": "求人情報",
    "use_when": "よくある質問と回答の対。採用・説明会資料の締めに",
+   "avoid_when": "回答が長くなる質問は本文ページに分ける",
+   "must_have": [
+    "質問と回答の対",
+    "質問は読み手の言葉で書く"
+   ],
+   "count": "2〜4件",
    "slots": {
     "title": "必須",
     "items": "{q,a}[] 2〜4件"
@@ -1815,6 +2546,13 @@
    "name": "ランキング",
    "category": "図解",
    "use_when": "順位を見せる横棒。1位または自社を強調",
+   "avoid_when": "順位に意味が無いときはhorizontal_barに変える",
+   "must_have": [
+    "降順の並び",
+    "1位または自社の強調",
+    "出所"
+   ],
+   "count": "7件まで",
    "slots": {
     "title": "必須",
     "items": "{label,value}[] 最大7件（降順）",
@@ -1832,6 +2570,12 @@
    "name": "横棒グラフ",
    "category": "グラフ",
    "use_when": "項目名が長い比較。値ラベルを直接表示",
+   "avoid_when": "項目名が短くカテゴリ比較が主眼のときはbar_chartに変える",
+   "must_have": [
+    "値ラベルの直接表示",
+    "出所"
+   ],
+   "count": "8件まで",
    "slots": {
     "title": "必須",
     "items": "{label,value}[] 最大8件",
@@ -1849,6 +2593,13 @@
    "name": "中期経営計画概要",
    "category": "IR",
    "use_when": "計画期間・数値目標と戦略の柱を1枚で",
+   "avoid_when": "数値目標が無い計画はpillarsに変える",
+   "must_have": [
+    "計画期間",
+    "数値目標",
+    "戦略の柱"
+   ],
+   "count": "目標・柱とも4件まで",
    "slots": {
     "title": "必須",
     "period": "必須（例:2026〜2028年度）",
@@ -1865,6 +2616,13 @@
    "name": "キャッシュアロケーション",
    "category": "IR",
    "use_when": "原資と配分先を対の横棒で",
+   "avoid_when": "原資と配分の合計が合わないときは使わない",
+   "must_have": [
+    "原資と配分先の対",
+    "合計の一致",
+    "出所"
+   ],
+   "count": "原資・配分とも5件まで",
    "slots": {
     "title": "必須",
     "sources": "{label,value}[] 最大5件",
@@ -1882,6 +2640,12 @@
    "name": "価値創造プロセス",
    "category": "IR",
    "use_when": "インプット→事業活動→アウトプット→アウトカム",
+   "avoid_when": "段階が4つに収まらないときはlogic_modelに変える",
+   "must_have": [
+    "インプットからアウトカムまでの4段階",
+    "各段階の中身が同格の要素"
+   ],
+   "count": "4段階固定",
    "slots": {
     "title": "必須",
     "stages": "{head,items[]} 4件"
@@ -1896,6 +2660,12 @@
    "name": "マテリアリティ",
    "category": "IR",
    "use_when": "重要課題リストと自社×社会の2軸マップ",
+   "avoid_when": "自社と社会の2軸で評価できないときは使わない",
+   "must_have": [
+    "重要課題のリスト",
+    "2軸マップの位置の根拠"
+   ],
+   "count": "課題は6件まで",
    "slots": {
     "title": "必須",
     "items": "{head,body?,x,y}[] 最大6件（x,yは0〜1）",
@@ -1912,6 +2682,13 @@
    "name": "シーケンス図",
    "category": "流れ",
    "use_when": "人・システム間の通信や受け渡しを、ライフラインと矢印で時系列に示す（認証・API連携・攻撃手順など）。担当ごとの作業はスイムレーン、条件分岐は判定フローチャート",
+   "avoid_when": "担当ごとの作業分担が主眼のときはswimlane、条件分岐が主眼のときはdecision_flowに変える",
+   "must_have": [
+    "登場人物のライフライン",
+    "時系列のメッセージ",
+    "応答は破線で区別"
+   ],
+   "count": "登場人物2〜5名、メッセージ2〜8件",
    "slots": {
     "title": "必須",
     "actors": "{name,sub?,tone?}[] または文字列[] 2〜5件（tone: accent|accent2|muted、既定primary）",
@@ -1920,6 +2697,117 @@
    },
    "sources": [
     "ユーザー提示の参考図（2026-12-10、リアルタイムフィッシングの手順図。構造のみ抽象化して自前実装、画像は含めない）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "architecture_mesh",
+   "name": "技術構成図（区画と接続）",
+   "category": "図解",
+   "use_when": "区画ごとに部品を並べ、部品同士の接続で仕組み全体を示す（データ基盤・システム構成）",
+   "avoid_when": "接続が無く層の並びだけで足りるときはlayersに変える",
+   "must_have": [
+    "区画の境界と区画名",
+    "箱同士の接続と向き",
+    "接続ラベルは必要なものだけ"
+   ],
+   "count": "区画2〜4件、箱は区画あたり2〜5件、接続は8本まで",
+   "slots": {
+    "title": "必須",
+    "zones": "{label,boxes[{label,note?}]}[] 2〜4件",
+    "links": "任意・{from,to,label?}[]（from/toはboxのlabel）"
+   },
+   "sources": [
+    "吉村伸一note図解索引との突き合わせで不足を特定（2026-12-14、考え方のみ再構成）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "architecture_bridge",
+   "name": "上下連携図",
+   "category": "図解",
+   "use_when": "上段と下段の区画の要素が縦の連携でつながる仕組みを示す（業務とシステム、現場と本部など）",
+   "avoid_when": "上下の連携が無く単なる2段の並びのときはlayersに変える",
+   "must_have": [
+    "上段と下段の区画名",
+    "連携する要素同士の対応",
+    "連携の向きが分かる矢印"
+   ],
+   "count": "上段・下段とも要素2〜5件、連携は6本まで",
+   "slots": {
+    "title": "必須",
+    "upper": "{label,items[]}（itemsは文字列か{label}）",
+    "lower": "{label,items[]}",
+    "bridges": "{upper_item,lower_item,label}[]（要素のlabelで参照）"
+   },
+   "sources": [
+    "吉村伸一note図解索引との突き合わせで不足を特定（2026-12-14、考え方のみ再構成）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "architecture_boundary",
+   "name": "境界構成図",
+   "category": "図解",
+   "use_when": "自社の枠の中の部品と、枠の外の相手との流れを示す（連携先が多い構成・プラットフォーム）",
+   "avoid_when": "関係者が提供側・自社・顧客の3者で閉じるときはbusiness_modelに変える",
+   "must_have": [
+    "自社の枠と枠の名前",
+    "枠の内外をまたぐ流れの向き",
+    "価値と対価は矢印の向きと線種で区別する"
+   ],
+   "count": "枠内は2〜6件、枠外は1〜4件、流れは6本まで",
+   "slots": {
+    "title": "必須",
+    "inside_label": "必須・枠の名前",
+    "inside": "{label,note?}[]",
+    "outside": "{label,note?}[]",
+    "flows": "{from,to,label,kind?}[]（from/toはlabel参照、kind: value=価値の流れ、money=対価の流れ）"
+   },
+   "sources": [
+    "吉村伸一note図解索引との突き合わせで不足を特定（2026-12-14、考え方のみ再構成）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "nested_boxes",
+   "name": "入れ子範囲図",
+   "category": "図解",
+   "use_when": "範囲の包含を示す（市場全体→狙う範囲→自社の取り分、対象の絞り込み）",
+   "avoid_when": "規模の成長を比べたいときはexpanding_circlesに変える",
+   "must_have": [
+    "外側から内側への包含順序",
+    "各層の数値",
+    "面積が定量でない旨の注記"
+   ],
+   "count": "層は2〜4層",
+   "slots": {
+    "title": "必須",
+    "layers": "{label,value,note?}[] 外側から内側の順",
+    "caption": "任意・面積の注記（既定文あり）"
+   },
+   "sources": [
+    "吉村伸一note図解索引との突き合わせで不足を特定（2026-12-14、考え方のみ再構成）"
+   ],
+   "status": "implemented"
+  },
+  {
+   "id": "timetable",
+   "name": "時間割",
+   "category": "流れ",
+   "use_when": "1日の時刻順の予定を示す（研修・イベント・オンボーディングの当日の流れ）",
+   "avoid_when": "日をまたぐ計画はganttやtimelineに変える",
+   "must_have": [
+    "時刻と予定の対",
+    "時刻順の並び"
+   ],
+   "count": "予定は5〜10件",
+   "slots": {
+    "title": "必須",
+    "events": "{time,label,note?}[] 時刻順"
+   },
+   "sources": [
+    "吉村伸一note図解索引との突き合わせで不足を特定（2026-12-14、考え方のみ再構成）"
    ],
    "status": "implemented"
   }

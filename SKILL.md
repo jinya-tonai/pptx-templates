@@ -1,9 +1,9 @@
 ---
 name: pptx-templates
-description: 蓄積したスライドテンプレート（型カタログ125種）とルール集から、PowerPoint上でテキスト・図形・表・グラフを直接編集できるネイティブPPTXを生成する。型（表紙/要約/ピラミッド/イシューツリー/3C/7S/バリューチェーン/マリメッコ/BCG/ウォーターフォール/トルネード/ガント/ロードマップ/シーケンス図等125種実装済み）は templates/catalog.json、暗黙のルール（リード文・強調・グラフ・表・表記等）は rules/RULES.md に分けて蓄積し、デッキJSON（型＋スロット）から scripts/build_pptx.py で組み立て、scripts/lint_deck.py・scripts/lint_text.py（yomiyasu連携の文章点検）・scripts/check_layout.py で機械チェックする。参考スライドや新しい型・ルールを渡されたら出典付きで追加して蓄積する。PPTX・スライド・提案資料・報告資料の作成依頼で使う。
+description: 蓄積したスライドテンプレート（型カタログ130種）とルール集から、PowerPoint上でテキスト・図形・表・グラフを直接編集できるネイティブPPTXを生成する。型（表紙/要約/ピラミッド/イシューツリー/3C/7S/バリューチェーン/マリメッコ/BCG/ウォーターフォール/トルネード/ガント/ロードマップ/シーケンス図/技術構成図/境界構成図/入れ子範囲図/時間割等130種実装済み）は templates/catalog.json、暗黙のルール（リード文・強調・グラフ・表・表記等）は rules/RULES.md に分けて蓄積し、デッキJSON（型＋スロット）から scripts/build_pptx.py で組み立て、scripts/lint_deck.py・scripts/lint_text.py（yomiyasu連携の文章点検）・scripts/check_layout.py で機械チェックする。参考スライドや新しい型・ルールを渡されたら出典付きで追加して蓄積する。PPTX・スライド・提案資料・報告資料の作成依頼で使う。
 license: MIT
 metadata:
-  version: "0.9.3"
+  version: "0.10.0"
 ---
 
 # PPTXテンプレート生成
@@ -13,15 +13,16 @@ metadata:
 
 ## 構成
 
-- `templates/catalog.json` — 型カタログ125種（id / 用途 / スロット / 出典 / 実装状態）。**型の正本はここ**
-  - 全125種レンダラー実装済み（自由描画freeform、バー表・計算ブリッジ・推定モデル・施策ワンページャー・組織図・勢力図・日本タイル地図・積み上げ面・調査バー・パネル構図・シーケンス図を含む、2026-12-10）
+- `templates/catalog.json` — 型カタログ130種（id / 用途 / 選び分け基準 / スロット / 出典 / 実装状態）。**型の正本はここ**
+  - 全130種レンダラー実装済み（自由描画freeform、バー表・計算ブリッジ・推定モデル・施策ワンページャー・組織図・勢力図・日本タイル地図・積み上げ面・調査バー・パネル構図・シーケンス図・技術構成図・上下連携図・境界構成図・入れ子範囲図・時間割を含む、2026-12-14）
+  - 各型に選び分け基準を持つ：`use_when`（使う時）／`avoid_when`（使わない時）／`must_have`（型が成立するために欠かせない要素）／`count`（個数の目安）
 - `rules/RULES.md` — ルール集（設計順序/リード文/箇条書き/強調と色/レイアウト/グラフ/表/表記/共通骨格/レビュー運用）。**ルールの正本はここ**。矛盾する出典は用途別に整理済み
 - `scripts/build_pptx.py` — デッキJSON → PPTX のレンダラー（python-pptx）
 - `scripts/lint_deck.py` — 機械チェック可能なルールの検査（箇条書き50字・句点・弱いリード文・漢字の開き・単位スペース・出所漏れ・スロット個数・見出しの縦読み表示）
 - `scripts/lint_text.py` — デッキの文章を yomiyasu lint（--doc-type slides）で点検。候補は手がかりで、意味が変わる直しはしない。見出しは結論の言い切り文が指定形式のため「短い項目名に」の指摘は当てない
 - `scripts/deck_spec.py` — コンサル任意機能の共通基盤（データ台帳・Ghost・監査・Compile・Deep・出典Excel）
 - `scripts/build_sources.py` — 出典ワークブック生成、`scripts/verify_sources.py` — Web出典の再確認
-- `examples/sample_deck.json` — 基本14型のサンプル、`examples/showcase_deck.json` — 101枚のショーケース（意味付きダミー表示）、`examples/consulting_deck.json` — コンサル任意機能のサンプル
+- `examples/sample_deck.json` — 基本14型のサンプル、`examples/showcase_deck.json` — 106枚のショーケース（意味付きダミー表示）、`examples/consulting_deck.json` — コンサル任意機能のサンプル
 - `references/workflow.md` — 作成の工程（定義→調査→ストーリーライン→組む→機械チェック→目視→フレッシュアイ・レビュー）
 - `references/consulting-mode.md` — データ台帳、出典Excel、Ghost、意思決定監査、Compile、Deep deck、構図レイヤー
 - `references/adding-templates.md` — 新しい型・ルールの蓄積ルール
@@ -31,7 +32,7 @@ metadata:
 
 1. 設計は逆算で：Goal → What → Why → Story → How。作る順序は「伝えたいこと → 事実・グラフ → 見た目」。
 2. まずスケルトンを組む：全体の主張1行と、各ページの「結論タイトル／役割／見せ方（型 or 自由描画）」の一覧を文章で作り、タイトルだけ縦に読んで話が通るか確認する。核になる概念図のページはここで決める。スケルトンを依頼者に見せてから組む（任された場合も完成報告に併記）。`rules/RULES.md` の要点もここで確認する。
-3. `templates/catalog.json` から構造（順序/比較/分類/問題解決/因果/ピラミッド）に合う型を選ぶ。グラフは棒・折れ線・円・ウォーターフォール・ファネル・バブル・ヒートマップの7つから。
+3. `templates/catalog.json` から構造（順序/比較/分類/問題解決/因果/ピラミッド）に合う型を選ぶ。型を選ぶときは `use_when` だけでなく `avoid_when`（使わない時）に当てはまらないか、`must_have`（必須要素）を材料が満たすか、`count`（個数の目安）に収まるかを必ず確認する。`avoid_when` に当てはまる型は選ばず、代替として挙がっている型に寄せる。個数が `count` を超える場合は文字を小さくせず、分割か型変更で吸収する。グラフは棒・折れ線・円・ウォーターフォール・ファネル・バブル・ヒートマップの7つから。
    判断資料・調査資料では `references/consulting-mode.md` を読み、`message_type` と `rationale` を残す。数字の厳密さが必要なときだけデータ台帳を有効にする。
 4. デッキJSONを書く。全スライド共通スロット：`section`（章ラベル）/ `tag`（討議用・案・参考）/ `source`（出所）/ `note`（注）/ `notes`（スピーカーノート）。
 
@@ -67,7 +68,7 @@ pdftoppm -png -r 80 /tmp/out.pdf /tmp/slide
 ## ルール
 
 - 数字・日付・固有名詞・出所を捏造しない。不明な箇所は空欄にし、架空・推定は明記する。
-- スロットの個数目安（catalog.json）を超えたら、文字を小さくせずスライドを分割するか型を変える。
+- スロットの個数目安（catalog.json の `count`）を超えたら、文字を小さくせずスライドを分割するか型を変える。`must_have` を満たせない型は選ばない。
 - 強調は「塗り > 枠 > 文字色 > 太字」の序列。メインカラー1色＋グレー、最重要の1か所だけ最も濃く。
 - 色・フォントは `theme` で差し替える（日本語 `font` / 英数字 `font_en` を分ける）。型のレンダラーに色を直書きしない。
 - フォントサイズは配布資料前提（タイトル23〜27pt・本文14pt前後・注/出所10pt台）。投影用は `theme.mode: "presentation"` として 32/24/18pt を目安にする。
