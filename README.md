@@ -27,7 +27,7 @@ python3 scripts/build_pptx.py examples/consulting_deck.json consulting.pptx \
 ## サンプル
 
 - `examples/sample_deck.json` — 基本14型
-- `examples/showcase_deck.json` — 101枚のショーケース（データはすべて説明用の架空データ）
+- `examples/showcase_deck.json` — 101枚のショーケース（文言は意味付きダミー、数値は説明用の架空データ）
 - `examples/consulting_deck.json` — データ台帳・推定・Ghost・監査・新型10種のサンプル（数値は説明用の架空データ）
 
 ## 出典について

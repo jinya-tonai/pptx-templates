@@ -1,5 +1,5 @@
 {
- "version": "0.9.2",
+ "version": "0.9.3",
  "description": "よくあるスライドの型カタログ。ルールは rules/RULES.md に分離。全125種レンダラー実装済み（自由描画・コンサル任意機能含む）。出典は research/ 配下のSOURCES.mdとANALYSIS.md。",
  "canvas": {
   "ratio": "16:9",

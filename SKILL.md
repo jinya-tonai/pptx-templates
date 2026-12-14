@@ -3,7 +3,7 @@ name: pptx-templates
 description: 蓄積したスライドテンプレート（型カタログ125種）とルール集から、PowerPoint上でテキスト・図形・表・グラフを直接編集できるネイティブPPTXを生成する。型（表紙/要約/ピラミッド/イシューツリー/3C/7S/バリューチェーン/マリメッコ/BCG/ウォーターフォール/トルネード/ガント/ロードマップ/シーケンス図等125種実装済み）は templates/catalog.json、暗黙のルール（リード文・強調・グラフ・表・表記等）は rules/RULES.md に分けて蓄積し、デッキJSON（型＋スロット）から scripts/build_pptx.py で組み立て、scripts/lint_deck.py・scripts/lint_text.py（yomiyasu連携の文章点検）・scripts/check_layout.py で機械チェックする。参考スライドや新しい型・ルールを渡されたら出典付きで追加して蓄積する。PPTX・スライド・提案資料・報告資料の作成依頼で使う。
 license: MIT
 metadata:
-  version: "0.9.2"
+  version: "0.9.3"
 ---
 
 # PPTXテンプレート生成
@@ -21,7 +21,7 @@ metadata:
 - `scripts/lint_text.py` — デッキの文章を yomiyasu lint（--doc-type slides）で点検。候補は手がかりで、意味が変わる直しはしない。見出しは結論の言い切り文が指定形式のため「短い項目名に」の指摘は当てない
 - `scripts/deck_spec.py` — コンサル任意機能の共通基盤（データ台帳・Ghost・監査・Compile・Deep・出典Excel）
 - `scripts/build_sources.py` — 出典ワークブック生成、`scripts/verify_sources.py` — Web出典の再確認
-- `examples/sample_deck.json` — 基本14型のサンプル、`examples/showcase_deck.json` — 101枚のショーケース、`examples/consulting_deck.json` — コンサル任意機能のサンプル
+- `examples/sample_deck.json` — 基本14型のサンプル、`examples/showcase_deck.json` — 101枚のショーケース（意味付きダミー表示）、`examples/consulting_deck.json` — コンサル任意機能のサンプル
 - `references/workflow.md` — 作成の工程（定義→調査→ストーリーライン→組む→機械チェック→目視→フレッシュアイ・レビュー）
 - `references/consulting-mode.md` — データ台帳、出典Excel、Ghost、意思決定監査、Compile、Deep deck、構図レイヤー
 - `references/adding-templates.md` — 新しい型・ルールの蓄積ルール
@@ -74,4 +74,5 @@ pdftoppm -png -r 80 /tmp/out.pdf /tmp/slide
 - 最終ページを「ご清聴ありがとうございました」だけにしない。本筋から外れるページは消さず「参考）」を付ける。
 - 新しい型・ルール・参考スライドを渡されたら `references/workflow.md` — 作成の工程（定義→調査→ストーリーライン→組む→機械チェック→目視→フレッシュアイ・レビュー）
 - `references/adding-templates.md` の手順で、出典付きでカタログ/ルール集に追加する。
+- 型と見本には実文を持たせない。見本（showcase）は意味付きダミー（実文相当の長さ）で示し、特定の題材に寄せない。使い方サンプル（sample_deck等）だけ架空の実文を使う。
 - 会社テンプレート等の実ファイルは `templates/sources/` に置き、外部に送らない。
