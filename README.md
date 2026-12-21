@@ -6,12 +6,12 @@
 
 ## 何が入っているか
 
-- **型カタログ** `templates/catalog.json` — よくあるスライドの型130種（全てレンダラー実装済み、自由描画含む）。各型に使う時／使わない時／必須要素／個数の目安つき
-- **ルール集** `rules/RULES.md` — リード文・強調・グラフ・表・表記などの暗黙のルールを出典付きで整理
-- **レンダラー** `scripts/build_pptx.py`（入口）＋ `scripts/pptx_build/` パッケージ — デッキJSON（型＋スロット）→ PPTX（python-pptx、テキスト・図形・表・グラフはすべてネイティブオブジェクト）。レンダラー本体はカテゴリ別6ファイル＋共通基盤core＋登録engineに分割
-- **チェック** `scripts/lint_deck.py` / `scripts/lint_text.py` / `scripts/check_layout.py` — 箇条書きの長さ・句点・弱いリード文・出所漏れ・文字溢れなどを機械チェック
-- **マクロ集** `macros/PptxRules.bas` — ルールのうち整形操作で表せるものを、手で作った資料にも適用するPowerPoint VBAマクロ
-- **コンサル任意機能** `references/consulting-mode.md` — データ台帳、出典Excel、Ghost deck、意思決定監査、Compile忠実度、Deep deck、構図レイヤー。通常資料では使わなくてよい
+- **型カタログ130種** — スライドの「型」の一覧。各型に「どんな時に使うか／使わないか」「欠かせない要素」「個数の目安」が付いている
+- **ルール集** — 行間の広さ、強調の仕方、グラフの見せ方など、資料作りの約束事をまとめたもの
+- **生成プログラム** — 型と文章・数値（JSON）を渡すと、PowerPointでそのまま編集できるファイルを組み立てるプログラム
+- **自動チェック** — 箇条書きの長さや句点、文字のはみ出し、出所の書き漏れなどを自動で点検する仕組み
+- **マクロ集** — 手で作った資料にもルールを適用できる、PowerPoint用の整形マクロ
+- **コンサル向け追加機能** — 出典管理など、数字の厳密さが要る資料向けの任意機能（通常資料では使わなくてよい）
 
 ## 使い方
 
@@ -81,7 +81,7 @@ python3 scripts/build_pptx.py examples/consulting_deck.json consulting.pptx \
 ### 4. 型・ルールを増やす
 
 育てる前提のスキルです。参考スライドや新しい知見を渡されたら、型／既存型の変種／ルール／蓄積不要に仕分け、出典付きで追加します。手順は [references/adding-templates.md](references/adding-templates.md)。
-新しいレンダラーは、型のカテゴリに対応する `scripts/pptx_build/renderers_*.py` に `render_<id>` を実装し、`scripts/pptx_build/engine.py` の `RENDERERS` に登録します。
+新しい型を増やすときは、型のカテゴリに対応する `scripts/pptx_build/renderers_*.py` に描画関数を書き、`scripts/pptx_build/engine.py` の一覧に登録します。
 
 ## リポジトリ構成
 
@@ -89,8 +89,8 @@ python3 scripts/build_pptx.py examples/consulting_deck.json consulting.pptx \
 templates/catalog.json   型カタログ130種 (正本)
 rules/RULES.md           ルール集 (正本)
 scripts/
-  build_pptx.py          生成の入口 (互換シム)
-  pptx_build/            レンダラー本体 (core / renderers_* / engine)
+  build_pptx.py          生成の入口
+  pptx_build/            生成プログラム本体 (共通部品 / 型ごとの描画 / 登録)
   deck_spec.py           コンサル任意機能の基盤
   lint_deck.py / lint_text.py / check_layout.py   機械チェック
 examples/                サンプルデッキJSON
@@ -104,28 +104,6 @@ research/                出典対応表と分解メモ (生データは含め�
 - `examples/sample_deck.json` — 基本14型
 - `examples/showcase_deck.json` — 106枚のショーケース（文言は意味付きダミー、数値は説明用の架空データ）
 - `examples/consulting_deck.json` — データ台帳・推定・Ghost・監査・新型10種のサンプル（数値は説明用の架空データ）
-
-## 出典について
-
-初期の型とルールは、公開されているスライド作成の知見（X投稿10件）を調査して抽出・再構成したものです。出典と抽出対応表は `research/x-posts/SOURCES.md` にあります。投稿本文・画像そのものはリポジトリに含めていません。
-
-## 参考にしたもの
-
-コンサル型の型（全体マップ・章扉・軸ボックスの表・意思決定ページ等）と作成工程
-（出典メモ・機械チェック・フレッシュアイ・レビュー）は
-[carnot-tech/jinba-consulting-pptx-skill](https://github.com/carnot-tech/jinba-consulting-pptx-skill)
-の考え方を参考に、自前で再構成・実装したものです。同リポジトリは PolyForm Noncommercial
-ライセンスのため、コード・文章の転載はしていません。
-
-外資コンサル各社（McKinsey / BCG / Bain / Big4 / Accenture 等）が公式公開している
-レポートと、Xアカウント @taku_ppt の投稿画像も調査し、型の構造と作法を抽象化して
-取り込んでいます。各社の文章・図・デザインの転載はしていません。
-出典対応は `research/foreign-firms/SOURCES.md` と `research/taku-ppt/SOURCES.md`。
-
-データ台帳・Ghost deck・意思決定監査・Compile・Deep deckなどの考え方は
-[brianlee0113/hire-your-mck](https://github.com/brianlee0113/hire-your-mck)
-を分解し、日本語の汎用資料向けに任意機能として自前実装したものです。
-分解メモは `research/hire-your-mck/ANALYSIS.md` にあります。
 
 ## ライセンス
 
