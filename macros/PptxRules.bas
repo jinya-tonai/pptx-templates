@@ -141,15 +141,17 @@ Public Sub FixUnitSpacing()
     re.Global = True
     re.Pattern = "([0-9])(kg|mg|ml|mL|cm|mm|km|g|m)(?![a-zA-Z])"
     Dim sld As Slide, shp As Shape, i As Long
-    Dim para As TextRange
+    Dim para As TextRange, t As String
     For Each sld In ActivePresentation.Slides
         For Each shp In AllShapes(sld)
             If shp.HasTextFrame = msoTrue Then
                 If shp.TextFrame.HasText = msoTrue Then
                     For i = 1 To shp.TextFrame.TextRange.Paragraphs.Count
                         Set para = shp.TextFrame.TextRange.Paragraphs(i)
-                        If re.Test(para.Text) Then
-                            para.Text = re.Replace(para.Text, "$1 $2")
+                        ' 段落末尾の改行ごと書き戻すと空段落が増えて次の段落を飛ばすため、改行を除いて書き戻す
+                        t = Replace(para.Text, vbCr, "")
+                        If re.Test(t) Then
+                            para.Text = re.Replace(t, "$1 $2")
                         End If
                     Next i
                 End If
@@ -287,21 +289,6 @@ Public Sub TestLabels()
         ser.DataLabels.ShowValue = True
     Next si
     MsgBox "ラベル表示を設定しました"
-End Sub
-
-' ---------------------------------------------------------------------
-' 切り分け用: 1枚目の「高さは120cmです」の段落に対して、単位スペースの
-' 正規表現がどう判定するかをメッセージで表示する (動作確認用)
-' ---------------------------------------------------------------------
-Public Sub TestUnit()
-    Dim para As TextRange
-    Set para = ActivePresentation.Slides(1).Shapes(1).TextFrame.TextRange.Paragraphs(5)
-    Dim t As String: t = para.Text
-    Dim re As Object: Set re = CreateObject("VBScript.RegExp")
-    re.Global = True
-    re.Pattern = "([0-9])(kg|mg|ml|mL|cm|mm|km|g|m)(?![a-zA-Z])"
-    MsgBox "text=[" & t & "] len=" & Len(t) & " test=" & re.Test(t) & _
-           " -> [" & re.Replace(t, "$1 $2") & "]"
 End Sub
 
 ' ---------------------------------------------------------------------
