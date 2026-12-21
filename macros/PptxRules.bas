@@ -43,7 +43,7 @@ Public Sub ApplyLineSpacing()
                 If shp.TextFrame.HasText = msoTrue Then
                     With shp.TextFrame.TextRange.ParagraphFormat
                         .LineRuleWithin = msoTrue
-                        .LineSpacing = LINE_SPACING
+                        .SpaceWithin = LINE_SPACING
                     End With
                 End If
             End If
