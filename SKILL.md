@@ -8,22 +8,22 @@ metadata:
 
 # PPTXテンプレート生成
 
-「よくあるテンプレ（型）」と「ルール」を分けて溜める。生成時は型を選んでスロットを埋め、ルールで品質を担保する。
-出力は画像貼り付けではなく、PowerPointで直接編集できるネイティブオブジェクトのPPTX。
+「よくあるテンプレ（型）」と「ルール」を分けて溜める。生成時は型を選んで中身（スロット）を埋め、ルールで出来栄えを担保する。
+出力は画像の貼り付けではなく、PowerPointでそのまま編集できる形（テキスト・図形・表・グラフが部品として入っている）のPPTX。
 
 ## 構成
 
 - `templates/catalog.json` — 型カタログ130種（id / 用途 / 選び分け基準 / スロット / 出典 / 実装状態）。**型の正本はここ**
-  - 全130種レンダラー実装済み（自由描画freeform、バー表・計算ブリッジ・推定モデル・施策ワンページャー・組織図・勢力図・日本タイル地図・積み上げ面・調査バー・パネル構図・シーケンス図・技術構成図・上下連携図・境界構成図・入れ子範囲図・時間割を含む、2026-12-14）
+  - 全130種とも描画プログラム実装済み（自由描画、組織図、日本地図タイル、シーケンス図、時間割などを含む、2026-12-14）
   - 各型に選び分け基準を持つ：`use_when`（使う時）／`avoid_when`（使わない時）／`must_have`（型が成立するために欠かせない要素）／`count`（個数の目安）
 - `rules/RULES.md` — ルール集（設計順序/リード文/箇条書き/強調と色/レイアウト/グラフ/表/表記/共通骨格/レビュー運用）。**ルールの正本はここ**。矛盾する出典は用途別に整理済み
-- `scripts/build_pptx.py` — デッキJSON → PPTX の入口（互換シム）。実体は `scripts/pptx_build/` パッケージ（2026-12-21再構成、挙動不変を生成物バイト比較で検証済み）
-  - `pptx_build/core.py` — テーマ・定数・描画ヘルパー（add_text/add_rect/bullet_block/header/footer等）
-  - `pptx_build/renderers_*.py` — 型レンダラー130種を catalog の category で6ファイルに分類（basic/compare/charts/diagrams/flow/domain）
-  - `pptx_build/engine.py` — RENDERERS登録と build/main。新しい型はカテゴリ対応の renderers_*.py に実装してここに登録する
+- `scripts/build_pptx.py` — 生成の入口。実体は `scripts/pptx_build/` パッケージ（2026-12-21に分割し、分割前後で生成物が一致することを確認済み）
+  - `pptx_build/core.py` — テーマと共通の部品（文字・図形・箇条書き・見出し・脚注を置く関数）
+  - `pptx_build/renderers_*.py` — 型ごとの描画プログラム130種を、型の種類ごとに6ファイルへ分類（basic/compare/charts/diagrams/flow/domain）
+  - `pptx_build/engine.py` — 描画プログラムの一覧と生成の本体。新しい型は種類に対応する renderers_*.py に書いて、ここに登録する
 - `scripts/lint_deck.py` — 機械チェック可能なルールの検査（箇条書き50字・句点・弱いリード文・漢字の開き・単位スペース・出所漏れ・スロット個数・見出しの縦読み表示）
 - `scripts/lint_text.py` — デッキの文章を yomiyasu lint（--doc-type slides）で点検。候補は手がかりで、意味が変わる直しはしない。見出しは結論の言い切り文が指定形式のため「短い項目名に」の指摘は当てない
-- `scripts/deck_spec.py` — コンサル任意機能の共通基盤（データ台帳・Ghost・監査・Compile・Deep・出典Excel）
+- `scripts/deck_spec.py` — コンサル向け追加機能の土台（データ台帳・Ghost・監査・Compile・Deep・出典Excel）
 - `scripts/build_sources.py` — 出典ワークブック生成、`scripts/verify_sources.py` — Web出典の再確認
 - `examples/sample_deck.json` — 基本14型のサンプル、`examples/showcase_deck.json` — 106枚のショーケース（意味付きダミー表示）、`examples/consulting_deck.json` — コンサル任意機能のサンプル
 - `references/workflow.md` — 作成の工程（定義→調査→ストーリーライン→組む→機械チェック→目視→フレッシュアイ・レビュー）
@@ -74,10 +74,9 @@ pdftoppm -png -r 80 /tmp/out.pdf /tmp/slide
 - 数字・日付・固有名詞・出所を捏造しない。不明な箇所は空欄にし、架空・推定は明記する。
 - スロットの個数目安（catalog.json の `count`）を超えたら、文字を小さくせずスライドを分割するか型を変える。`must_have` を満たせない型は選ばない。
 - 強調は「塗り > 枠 > 文字色 > 太字」の序列。メインカラー1色＋グレー、最重要の1か所だけ最も濃く。
-- 色・フォントは `theme` で差し替える（日本語 `font` / 英数字 `font_en` を分ける）。型のレンダラーに色を直書きしない。
+- 色・フォントは `theme` で差し替える（日本語 `font` / 英数字 `font_en` を分ける）。型の描画プログラムに色を直書きしない。
 - フォントサイズは配布資料前提（タイトル23〜27pt・本文14pt前後・注/出所10pt台）。投影用は `theme.mode: "presentation"` として 32/24/18pt を目安にする。
 - 最終ページを「ご清聴ありがとうございました」だけにしない。本筋から外れるページは消さず「参考）」を付ける。
-- 新しい型・ルール・参考スライドを渡されたら `references/workflow.md` — 作成の工程（定義→調査→ストーリーライン→組む→機械チェック→目視→フレッシュアイ・レビュー）
-- `references/adding-templates.md` の手順で、出典付きでカタログ/ルール集に追加する。
+- 新しい型・ルール・参考スライドを渡されたら、`references/adding-templates.md` の手順で、出典付きでカタログ／ルール集に追加する。作成の工程は `references/workflow.md`（定義→調査→ストーリーライン→組む→機械チェック→目視→レビュー）。
 - 型と見本には実文を持たせない。見本（showcase）は意味付きダミー（実文相当の長さ）で示し、特定の題材に寄せない。使い方サンプル（sample_deck等）だけ架空の実文を使う。
 - 会社テンプレート等の実ファイルは `templates/sources/` に置き、外部に送らない。
