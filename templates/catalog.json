@@ -256,7 +256,8 @@
     "categories": "必須",
     "series": "{name,values[]}",
     "highlight": "任意・注目カテゴリindex",
-    "annotation": "任意・差の札"
+    "annotation": "任意・差の札",
+    "labels": "任意・データラベル（既定OFF）"
    },
    "sources": [
     "既存",
@@ -1009,11 +1010,13 @@
     "categories": "必須",
     "series": "{name,values[]}",
     "percent": "任意・100%化",
-    "totals": "任意"
+    "totals": "任意・合計ラベル（棒の上に表示）",
+    "labels": "任意・内訳データラベル（既定ON、falseで無効）"
    },
    "sources": [
     "図解20-13",
-    "パーツ20"
+    "パーツ20",
+    "@taku_ppt 2026-12-20 積み上げ棒グラフの作り方・編集法"
    ],
    "status": "implemented"
   },

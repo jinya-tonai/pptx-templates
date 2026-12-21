@@ -7,7 +7,7 @@
 1. 型を特定する：何を伝えるスライドか（比較／流れ／数値／図解…）、要素の配置、色、余白。
 2. 既存カタログ（`templates/catalog.json`）に近い型があれば、新規追加せずバリエーションとしてメモする。
 3. 無ければカタログに1件追加する：`id`（snake_case）、`name`、`category`、`use_when`（使う時）、`avoid_when`（使わない時。代替の型があれば名指しする）、`must_have`（型が成立するために欠かせない要素を2〜4項目）、`count`（個数の目安。機械チェック可能な上限は数値で分かる形にする）、`slots`（必須/任意と個数の目安）。選び分け基準は既存型の `use_when`・`slots`・レンダラーの実装（個数制限・レイアウト前提）から導き、「適切に使う」のような無内容な文にしない。`count` に機械チェック可能な上限がある場合は `scripts/lint_deck.py` の個数チェック（COUNT_CHECKS）にも対応する上限を追加する。
-4. `scripts/build_pptx.py` に `render_<id>(slide, data, theme)` を実装し、`RENDERERS` に登録する。
+4. 型のカテゴリに対応する `scripts/pptx_build/renderers_*.py`（basic/compare/charts/diagrams/flow/domain）に `render_<id>(slide, data, theme)` を実装し、`scripts/pptx_build/engine.py` の `RENDERERS` に登録する。共通の描画部品は `pptx_build/core.py` のヘルパーを使い、無ければcoreへ足す（レンダラー同士は呼び合わない）。
 5. `examples/showcase_deck.json` にその型のスライドを1枚足し、生成して見た目を検証する（LibreOfficeでPDF化→画像で確認）。見本の文言は意味付きダミー（「結論タイトル」「項目名」「説明文は根拠と含意を短く書く」など、実文相当の長さ）にし、特定の題材の実文で埋めない。
 6. 型ではなく作法の学びは `rules/RULES.md` にルールとして追加する。型とルールのどちらか、両方かを分けて判断する。
 7. 出典（URL・投稿者・日付）をカタログの `sources` と `research/` 配下のSOURCES.mdに残す。

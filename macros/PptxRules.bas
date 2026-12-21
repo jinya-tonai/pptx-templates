@@ -1,0 +1,288 @@
+Attribute VB_Name = "PptxRules"
+Option Explicit
+
+' =====================================================================
+' pptx-templates ルール適用マクロ集 (PowerPoint VBA)
+' ---------------------------------------------------------------------
+' plugin の rules/RULES.md のうち「整形操作」で表せるものを、手で作った
+' 資料・他人が作った資料にも適用できるようにしたもの。
+' 生成側 (python-pptx) が生成時にやっている整形と、なるべく同じ結果にする。
+'
+' 使い方: references の macros/README.md を参照。
+' 注意: 実行前に必ず保存すること (VBA の処理は元に戻すのが手間)。
+' 対象: アクティブなプレゼンテーション全スライド。
+' =====================================================================
+
+Private Const FONT_JP As String = "Yu Gothic"   ' E.5 和文フォント
+Private Const FONT_EN As String = "Arial"       ' E.5/NG9 欧文フォント
+Private Const LINE_SPACING As Single = 1.25     ' E.8 行間 1.2-1.3 の中央
+Private Const GAP_WIDTH As Long = 90            ' F.15 要素の間隔 90%
+
+' ---------------------------------------------------------------------
+' まとめ実行: テキスト整形 + フォント + 句点 + 下線 + グラフ整形
+' ---------------------------------------------------------------------
+Public Sub ApplyAllFormatting()
+    If MsgBox("アクティブな資料全体に整形を適用します。保存は済んでいますか?", _
+              vbYesNo + vbQuestion, "PptxRules") <> vbYes Then Exit Sub
+    ApplyLineSpacing
+    UnifyFonts
+    RemoveBulletPeriods
+    RemoveUnderlines
+    FormatCharts
+    MsgBox "整形が終わりました。", vbInformation, "PptxRules"
+End Sub
+
+' ---------------------------------------------------------------------
+' E.8 行間を 1.2-1.3 (既定 1.25) に統一する
+' ---------------------------------------------------------------------
+Public Sub ApplyLineSpacing()
+    Dim sld As Slide, shp As Shape
+    For Each sld In ActivePresentation.Slides
+        For Each shp In AllShapes(sld)
+            If shp.HasTextFrame = msoTrue Then
+                If shp.TextFrame.HasText = msoTrue Then
+                    With shp.TextFrame.TextRange.ParagraphFormat
+                        .LineRuleWithin = msoTrue
+                        .LineSpacing = LINE_SPACING
+                    End With
+                End If
+            End If
+        Next shp
+    Next sld
+End Sub
+
+' ---------------------------------------------------------------------
+' E.5/E.6/NG9 和文・欧文フォントを統一する
+' ---------------------------------------------------------------------
+Public Sub UnifyFonts()
+    Dim sld As Slide, shp As Shape
+    For Each sld In ActivePresentation.Slides
+        For Each shp In AllShapes(sld)
+            If shp.HasTextFrame = msoTrue Then
+                If shp.TextFrame.HasText = msoTrue Then
+                    With shp.TextFrame.TextRange.Font
+                        .NameFarEast = FONT_JP
+                        .Name = FONT_EN
+                    End With
+                End If
+            End If
+            If shp.HasTable = msoTrue Then FormatTableText shp.Table
+            If shp.HasChart = msoTrue Then
+                shp.Chart.ChartArea.Font.NameFarEast = FONT_JP
+                shp.Chart.ChartArea.Font.Name = FONT_EN
+            End If
+        Next shp
+    Next sld
+End Sub
+
+' ---------------------------------------------------------------------
+' C.1 箇条書きの文末の句点「。」を除去する
+' ---------------------------------------------------------------------
+Public Sub RemoveBulletPeriods()
+    Dim sld As Slide, shp As Shape, i As Long
+    Dim para As TextRange, t As String
+    For Each sld In ActivePresentation.Slides
+        For Each shp In AllShapes(sld)
+            If shp.HasTextFrame = msoTrue Then
+                If shp.TextFrame.HasText = msoTrue Then
+                    For i = 1 To shp.TextFrame.TextRange.Paragraphs.Count
+                        Set para = shp.TextFrame.TextRange.Paragraphs(i)
+                        t = para.Text
+                        t = Replace(t, vbCr, "")
+                        If Len(t) > 1 And Right(t, 1) = "。" Then
+                            para.Text = Left(t, Len(t) - 1)
+                        End If
+                    Next i
+                End If
+            End If
+        Next shp
+    Next sld
+End Sub
+
+' ---------------------------------------------------------------------
+' D.6 強調のための下線を除去する
+' ---------------------------------------------------------------------
+Public Sub RemoveUnderlines()
+    Dim sld As Slide, shp As Shape
+    For Each sld In ActivePresentation.Slides
+        For Each shp In AllShapes(sld)
+            If shp.HasTextFrame = msoTrue Then
+                If shp.TextFrame.HasText = msoTrue Then
+                    shp.TextFrame.TextRange.Font.Underline = msoFalse
+                End If
+            End If
+        Next shp
+    Next sld
+End Sub
+
+' ---------------------------------------------------------------------
+' H.1 数値と単位の間に半角スペースを入れる (例: 30kg -> 30 kg)
+'     対象単位は下のリストのみ。% や 歳 など付けない慣習のものは対象外。
+' ---------------------------------------------------------------------
+Public Sub FixUnitSpacing()
+    Dim re As Object
+    Set re = CreateObject("VBScript.RegExp")
+    re.Global = True
+    re.Pattern = "([0-9])(kg|mg|km|cm|mm|mL|円|人|件|台|名|社|pt)(?![a-zA-Z])"
+    Dim sld As Slide, shp As Shape, i As Long
+    Dim para As TextRange
+    For Each sld In ActivePresentation.Slides
+        For Each shp In AllShapes(sld)
+            If shp.HasTextFrame = msoTrue Then
+                If shp.TextFrame.HasText = msoTrue Then
+                    For i = 1 To shp.TextFrame.TextRange.Paragraphs.Count
+                        Set para = shp.TextFrame.TextRange.Paragraphs(i)
+                        If re.Test(para.Text) Then
+                            para.Text = re.Replace(para.Text, "$1 $2")
+                        End If
+                    Next i
+                End If
+            End If
+        Next shp
+    Next sld
+End Sub
+
+' ---------------------------------------------------------------------
+' F節 グラフの一括整形
+'   - グラフタイトルを消す (F.2 主張はスライドタイトルで言う)
+'   - 値軸の目盛線を消す (F.5/NG6)
+'   - 値軸の表示形式: 桁区切り #,##0。100%積み上げは 0% (F.15)
+'   - 棒系: 要素の間隔 90%。積み上げは重なり 100% (F.15)
+'   - 積み上げ棒: 内訳データラベルを棒の中に白 11pt で表示 (F.15)
+'   - 値軸は 0 から始める (F.6)。ただし積み上げ・折れ線等は触らない
+' ---------------------------------------------------------------------
+Public Sub FormatCharts()
+    Dim sld As Slide, shp As Shape
+    For Each sld In ActivePresentation.Slides
+        For Each shp In AllShapes(sld)
+            If shp.HasChart = msoTrue Then FormatOneChart shp.Chart
+        Next shp
+    Next sld
+End Sub
+
+Private Sub FormatOneChart(ByVal cht As Chart)
+    On Error Resume Next
+    Dim isPercentStack As Boolean, isStacked As Boolean, isBar As Boolean
+    isPercentStack = (cht.ChartType = xlColumnStacked100) Or (cht.ChartType = xlBarStacked100)
+    isStacked = isPercentStack Or (cht.ChartType = xlColumnStacked) Or (cht.ChartType = xlBarStacked)
+    isBar = isStacked Or (cht.ChartType = xlColumnClustered) Or (cht.ChartType = xlBarClustered)
+
+    cht.HasTitle = False
+
+    With cht.Axes(xlValue)
+        .HasMajorGridlines = False
+        If isPercentStack Then
+            .TickLabels.NumberFormat = "0%"
+        Else
+            .TickLabels.NumberFormat = "#,##0"
+        End If
+        If isBar Then .MinimumScale = 0
+    End With
+
+    If isBar Then
+        With cht.ChartGroups(1)
+            .GapWidth = GAP_WIDTH
+            If isStacked Then .Overlap = 100
+        End With
+    End If
+
+    If isStacked Then
+        Dim ser As Series
+        For Each ser In cht.SeriesCollection
+            ser.HasDataLabels = True
+            With ser.DataLabels
+                .Position = xlLabelPositionInsideEnd
+                .NumberFormat = "#,##0"
+                .Font.Size = 11
+                .Font.Color.RGB = RGB(255, 255, 255)
+            End With
+        Next ser
+    End If
+    On Error GoTo 0
+End Sub
+
+' ---------------------------------------------------------------------
+' I節 スライド骨格のスタンプ: 左下にフッター文、右下にページ番号
+'     既に同じ位置へ置いたスタンプがある場合は追加しない (名前で判定)
+' ---------------------------------------------------------------------
+Public Sub StampFooter()
+    Dim footerText As String
+    footerText = InputBox("左下に置くフッター文 (資料名など)", "PptxRules", "")
+    If Len(footerText) = 0 Then Exit Sub
+    Dim swPt As Single, shPt As Single   ' スライドサイズ (pt)
+    swPt = ActivePresentation.PageSetup.SlideWidth
+    shPt = ActivePresentation.PageSetup.SlideHeight
+    Dim sld As Slide, tb As Shape, page As Long
+    page = 0
+    For Each sld In ActivePresentation.Slides
+        page = page + 1
+        If Not HasShapeNamed(sld, "PptxRulesFooter") Then
+            Set tb = sld.Shapes.AddTextbox(msoTextOrientationHorizontal, _
+                     0.6 * 72, shPt - 0.42 * 72, 8 * 72, 0.3 * 72)
+            tb.Name = "PptxRulesFooter"
+            With tb.TextFrame.TextRange
+                .Text = footerText
+                .Font.Size = 10
+                .Font.NameFarEast = FONT_JP
+                .Font.Name = FONT_EN
+                .Font.Color.RGB = RGB(&H5A, &H6B, &H7A)
+            End With
+        End If
+        If Not HasShapeNamed(sld, "PptxRulesPage") Then
+            Set tb = sld.Shapes.AddTextbox(msoTextOrientationHorizontal, _
+                     swPt - 1.2 * 72, shPt - 0.42 * 72, 0.6 * 72, 0.3 * 72)
+            tb.Name = "PptxRulesPage"
+            With tb.TextFrame.TextRange
+                .Text = CStr(page)
+                .Font.Size = 10
+                .Font.NameFarEast = FONT_JP
+                .Font.Name = FONT_EN
+                .Font.Color.RGB = RGB(&H5A, &H6B, &H7A)
+                .ParagraphFormat.Alignment = ppAlignRight
+            End With
+        End If
+    Next sld
+End Sub
+
+' ---------------------------------------------------------------------
+' 共通: グループ図形の中まで再帰で拾う
+' ---------------------------------------------------------------------
+Private Function AllShapes(ByVal sld As Slide) As Collection
+    Dim col As New Collection
+    Dim shp As Shape
+    For Each shp In sld.Shapes
+        CollectShape shp, col
+    Next shp
+    Set AllShapes = col
+End Function
+
+Private Sub CollectShape(ByVal shp As Shape, ByVal col As Collection)
+    If shp.Type = msoGroup Then
+        Dim child As Shape
+        For Each child In shp.GroupItems
+            CollectShape child, col
+        Next child
+    Else
+        col.Add shp
+    End If
+End Sub
+
+Private Function HasShapeNamed(ByVal sld As Slide, ByVal nm As String) As Boolean
+    Dim shp As Shape
+    For Each shp In sld.Shapes
+        If shp.Name = nm Then HasShapeNamed = True: Exit Function
+    Next shp
+    HasShapeNamed = False
+End Function
+
+Private Sub FormatTableText(ByVal tbl As Table)
+    Dim r As Long, c As Long
+    For r = 1 To tbl.Rows.Count
+        For c = 1 To tbl.Columns.Count
+            With tbl.Cell(r, c).Shape.TextFrame.TextRange.Font
+                .NameFarEast = FONT_JP
+                .Name = FONT_EN
+            End With
+        Next c
+    Next r
+End Sub
