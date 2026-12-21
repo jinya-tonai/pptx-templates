@@ -68,9 +68,10 @@ Public Sub UnifyFonts()
             End If
             If shp.HasTable = msoTrue Then FormatTableText shp.Table
             If shp.HasChart = msoTrue Then
+                ' グラフ側のフォントには和文専用の指定項目がないため、
+                ' フォント名だけを和文フォントに寄せる (数字も游ゴシックで揃う)
                 On Error Resume Next
-                shp.Chart.ChartArea.Font.NameFarEast = FONT_JP
-                shp.Chart.ChartArea.Font.Name = FONT_EN
+                shp.Chart.ChartArea.Font.Name = FONT_JP
                 On Error GoTo 0
             End If
         Next shp
