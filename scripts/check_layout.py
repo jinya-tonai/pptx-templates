@@ -87,6 +87,20 @@ def est_lines(text, width_in, size_pt, bold=False):
     return lines
 
 
+def last_line_chars(text, width_in, size_pt, bold=False):
+    """折り返した最終行の文字数（泣き別れ検出用）。1行に収まるときは None。"""
+    font = _font(size_pt, bold)
+    per_line_w = width_in * 72 * 4 if font else width_in / (size_pt / 72)
+    cur, lines = "", 0
+    for char in text.replace("\n", ""):
+        w = font.getlength(cur + char) if font else sum(1.0 if ord(c) > 0x2E7F else 0.55 for c in cur + char)
+        if cur and w > per_line_w:
+            lines, cur = lines + 1, char
+        else:
+            cur += char
+    return len(cur) if lines else None
+
+
 def check(path, forbid=()):
     prs = Presentation(path)
     W, H = prs.slide_width / 914400, prs.slide_height / 914400
@@ -126,12 +140,28 @@ def check(path, forbid=()):
                     warnings.append(f"p.{idx} 文字が枠からあふれる見込み"
                                     f"「{text[:24]}…」必要{need:.1f}in / 枠{h:.1f}in"
                                     f"（約{cut}字削るか分割する）")
+                # タイトル級の文字で、折り返した最終行が3字以下（泣き別れ）なら警告（RULES.md N.2.13）
+                if size >= 20:
+                    tail = last_line_chars(text, w - 0.15, size, bold)
+                    if tail is not None and tail <= 3:
+                        warnings.append(f"p.{idx} 折り返しの最終行が{tail}字だけ（泣き別れ）"
+                                        f"「{text[:24]}…」。意味の切れ目で改行するか短くする")
                 # 注・出所・ページ番号らしい小さい文字は許す。本文級の長文だけ警告。
                 if min(sizes) < 10 and len(text) >= 24:
                     warnings.append(f"p.{idx} 本文級の文字が{min(sizes):g}ptまで小さい"
                                     f"「{text[:24]}…」。削るか分割する")
         if not texts:
             warnings.append(f"p.{idx} 文字のないスライド")
+        # 版面充填率（RULES.md K.13・N.5.13）。見出し罫線のある本文スライドだけを見る。
+        # ponytail: 図形全体の外接範囲で測る。片側のカラムだけ空く場合は検出できない
+        if any(sh.height < 914400 * 0.05 and sh.width > 914400 * (W - 1.5) for sh in slide.shapes):
+            top, bottom = 1.45, H - 0.85
+            ends = [(sh.top + sh.height) / 914400 for sh in slide.shapes
+                    if sh.top / 914400 >= top - 0.05 and (sh.top + sh.height) / 914400 <= bottom + 0.05]
+            fill = (max(ends, default=top) - top) / (bottom - top)
+            if fill < 0.70:
+                warnings.append(f"p.{idx} 版面の充填率が{fill:.0%}（70%未満）。"
+                                "情報を足すか、情報量に合う型に変える")
     return errors, warnings
 
 

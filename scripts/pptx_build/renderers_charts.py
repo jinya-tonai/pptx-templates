@@ -29,10 +29,12 @@ def render_table(slide, theme, data, deck, page):
     headers = data["headers"]
     rows = data["rows"]
     n_rows, n_cols = len(rows) + 1, len(headers)
-    table_h = min(0.58 * n_rows, H - y - 1.0)
+    table_h = min(0.72 * n_rows, H - y - 1.0)
     shape = slide.shapes.add_table(n_rows, n_cols, Inches(MARGIN), Inches(y + 0.1),
                                    Inches(CONTENT_W), Inches(table_h))
     table = shape.table
+    table.first_row = False  # 見出しの塗り・縞は使わない（RULES.md N.6）
+    table.horz_banding = False
     widths = data.get("col_widths")
     if widths and len(widths) == n_cols:
         total = sum(widths)
@@ -45,13 +47,15 @@ def render_table(slide, theme, data, deck, page):
         for i in range(n_cols):
             table.columns[i].width = Inches(first if i == 0 else rest)
     for j, htxt in enumerate(headers):
-        _style_cell(table.cell(0, j), theme, htxt, 14.5, True,
-                    theme.c["white"], theme.c["primary"])
+        # 見出しは本文+2pt・太字・濃色、塗らずに下の太い濃色罫（本文13.5pt、軸は+4pt）
+        _style_cell(table.cell(0, j), theme, htxt, 15.5, True,
+                    theme.c["primary"], None, rule=(theme.c["primary"], 1.8))
     for i, row in enumerate(rows):
-        fill = theme.c["white"] if i % 2 == 0 else theme.c["light"]
+        last = i == len(rows) - 1
         for j, val in enumerate(row):
-            _style_cell(table.cell(i + 1, j), theme, val, 13.5, j == 0,
-                        theme.c["text"], fill)
+            _style_cell(table.cell(i + 1, j), theme, val, 17.5 if j == 0 else 13.5, j == 0,
+                        theme.c["primary"] if j == 0 else theme.c["text"], None,
+                        rule=None if last else (theme.c["light"], 0.75))
     if data.get("note"):
         add_text(slide, theme, MARGIN, y + 0.1 + table_h + 0.18, CONTENT_W, 0.4,
                  data["note"], size=11.5, color=theme.c["muted"])
