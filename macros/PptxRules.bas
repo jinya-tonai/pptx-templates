@@ -266,11 +266,12 @@ End Sub
 ' ---------------------------------------------------------------------
 Public Sub TestLabels()
     Dim cht As Chart
-    Set cht = ActivePresentation.Slides(2).Shapes(2).Chart
+    Set cht = ActivePresentation.Slides(2).Shapes(1).Chart
     MsgBox "ChartType=" & cht.ChartType & " / 系列数=" & cht.SeriesCollection.Count
     Dim ser As Series
-    Set ser = cht.SeriesCollection(1)
-    ser.HasDataLabels = True
+    For Each ser In cht.SeriesCollection
+        ser.HasDataLabels = True
+    Next ser
     MsgBox "ラベル表示を設定しました"
 End Sub
 
