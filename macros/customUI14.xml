@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pptx-templates 整形マクロ用リボン定義 (PowerPoint 2010以降 / Microsoft 365)
+     build_ppam.ps1 が .ppam の customUI/customUI14.xml として埋め込む。
+     onAction は PptxRulesRibbon モジュールのラッパーを指す。 -->
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab id="tabPptxRules" label="整形ルール">
+        <group id="grpAll" label="一括">
+          <button id="btnApplyAll" label="すべて整形" size="large"
+                  imageMso="MacroPlay" onAction="RibbonApplyAll"
+                  supertip="行間・フォント・句点・下線・単位スペース・グラフ整形をまとめて適用します" />
+        </group>
+        <group id="grpText" label="テキスト">
+          <button id="btnLineSpacing" label="行間を1.25に" onAction="RibbonLineSpacing" />
+          <button id="btnUnifyFonts" label="フォント統一" onAction="RibbonUnifyFonts" />
+          <button id="btnRemovePeriods" label="句点を消す" onAction="RibbonRemovePeriods" />
+          <button id="btnRemoveUnderlines" label="下線を消す" onAction="RibbonRemoveUnderlines" />
+          <button id="btnFixUnits" label="単位スペース" onAction="RibbonFixUnits" />
+        </group>
+        <group id="grpOthers" label="グラフ・その他">
+          <button id="btnFormatCharts" label="グラフ整形" onAction="RibbonFormatCharts" />
+          <button id="btnStampFooter" label="フッター" onAction="RibbonStampFooter" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

@@ -108,6 +108,8 @@ pdftoppm -png -r 80 /tmp/out.pdf /tmp/slide
 
 マクロは8本あり、行間だけ・フォントだけ、のように個別にも実行できます。一覧と注意事項は [macros/README.md](macros/README.md) を参照。
 
+よく使う場合はアドイン化がおすすめです。`macros/build_ppam.ps1`（Windows + PowerPoint）を実行するとリボン付きアドイン `PptxRules.ppam` ができ、一度読み込めばどの資料でも「整形ルール」タブから実行できます。手順は [macros/README.md](macros/README.md) の「アドイン化」を参照。
+
 ### その他の使い方
 
 - **数字の厳密さが要る資料**（判断資料・調査資料）: 出典の一覧表（Excel）を一緒に出すなどの追加機能があります。通常の資料では使いません。[references/consulting-mode.md](references/consulting-mode.md)
