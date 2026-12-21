@@ -13,8 +13,8 @@ Option Explicit
 ' 対象: アクティブなプレゼンテーション全スライド。
 ' =====================================================================
 
-Private Const FONT_JP As String = "Yu Gothic"   ' E.5 和文フォント
-Private Const FONT_EN As String = "Arial"       ' E.5/NG9 欧文フォント
+Private Const FONT_JP As String = "Meiryo UI"    ' E.5 和文フォント
+Private Const FONT_EN As String = "Meiryo UI"    ' E.5/NG9 欧文フォント (和文と同じ)
 Private Const LINE_SPACING As Single = 1.25     ' E.8 行間 1.2-1.3 の中央
 Private Const GAP_WIDTH As Long = 90            ' F.15 要素の間隔 90%
 
@@ -81,7 +81,7 @@ Public Sub UnifyFonts()
             If shp.HasTable = msoTrue Then FormatTableText shp.Table
             If shp.HasChart = msoTrue Then
                 ' グラフ側のフォントには和文専用の指定項目がないため、
-                ' フォント名だけを和文フォントに寄せる (数字も游ゴシックで揃う)
+                ' フォント名だけを和文フォントに寄せる (数字も和文フォントで揃う)
                 On Error Resume Next
                 shp.Chart.ChartArea.Font.Name = FONT_JP
                 On Error GoTo 0

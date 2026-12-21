@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # pptx-templates マクロ集を PowerPoint アドイン (.ppam) にビルドする
 # ---------------------------------------------------------------------
 # 使い方 (Windows + PowerPoint が必要):
@@ -60,58 +60,56 @@ try {
     }
 
     # --- 3. リボン定義 (customUI14.xml) を埋め込む ---
+    # ZIP を Update モードで書き換えると [Content_Types].xml が末尾に回り、PowerPoint が
+    # 「アドインを読み込めませんでした」になる。全エントリを読み、[Content_Types].xml を
+    # 先頭にした新しい ZIP を書き直す。
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $zip = [System.IO.Compression.ZipFile]::Open($outPath, [System.IO.Compression.ZipArchiveMode]::Update)
+    $parts = @{}
+    $src = [System.IO.Compression.ZipFile]::OpenRead($outPath)
     try {
-        function Read-ZipText($zip, $entryName) {
-            $entry = $zip.GetEntry($entryName)
-            $reader = New-Object System.IO.StreamReader($entry.Open())
-            try { return $reader.ReadToEnd() } finally { $reader.Close() }
+        foreach ($e in $src.Entries) {
+            $ms = New-Object System.IO.MemoryStream
+            $st = $e.Open(); $st.CopyTo($ms); $st.Close()
+            $parts[$e.FullName] = $ms.ToArray()
         }
-        function Write-ZipText($zip, $entryName, $text) {
-            $old = $zip.GetEntry($entryName)
-            if ($old) { $old.Delete() }
-            $entry = $zip.CreateEntry($entryName)
-            $writer = New-Object System.IO.StreamWriter($entry.Open(), (New-Object System.Text.UTF8Encoding($false)))
-            try { $writer.Write($text) } finally { $writer.Close() }
-        }
+    } finally { $src.Dispose() }
 
-        # 3a. customUI/customUI14.xml 本体
-        $uiXml = [System.IO.File]::ReadAllText((Join-Path $scriptDir 'customUI14.xml'), $utf8)
-        Write-ZipText $zip 'customUI/customUI14.xml' $uiXml
+    # 3a. customUI/customUI14.xml 本体
+    $parts['customUI/customUI14.xml'] = [System.IO.File]::ReadAllBytes((Join-Path $scriptDir 'customUI14.xml'))
 
-        # 3b. [Content_Types].xml に Override を追加
-        $ctText = Read-ZipText $zip '[Content_Types].xml'
-        if ($ctText -notmatch 'customUI14') {
-            [xml]$ct = $ctText
-            $ns = $ct.DocumentElement.NamespaceURI
-            $ov = $ct.CreateElement('Override', $ns)
-            $ov.SetAttribute('PartName', '/customUI/customUI14.xml')
-            $ov.SetAttribute('ContentType', 'application/xml')
-            $ct.DocumentElement.AppendChild($ov) | Out-Null
-            Write-ZipText $zip '[Content_Types].xml' $ct.OuterXml
-        }
+    # 3b. [Content_Types].xml に Override を追加
+    [xml]$ct = $utf8.GetString($parts['[Content_Types].xml'])
+    $ov = $ct.CreateElement('Override', $ct.DocumentElement.NamespaceURI)
+    $ov.SetAttribute('PartName', '/customUI/customUI14.xml')
+    $ov.SetAttribute('ContentType', 'application/xml')
+    $ct.DocumentElement.AppendChild($ov) | Out-Null
+    $parts['[Content_Types].xml'] = $utf8.GetBytes($ct.OuterXml)
 
-        # 3c. _rels/.rels にリレーションシップを追加
-        $relsText = Read-ZipText $zip '_rels/.rels'
-        if ($relsText -notmatch 'customUI14') {
-            [xml]$rels = $relsText
-            $ns = $rels.DocumentElement.NamespaceURI
-            $maxId = 0
-            foreach ($rel in $rels.DocumentElement.ChildNodes) {
-                if ($rel.Id -match '^rId(\d+)$' -and [int]$Matches[1] -gt $maxId) { $maxId = [int]$Matches[1] }
-            }
-            $rel = $rels.CreateElement('Relationship', $ns)
-            $rel.SetAttribute('Id', 'rId' + ($maxId + 1))
-            $rel.SetAttribute('Type', 'http://schemas.microsoft.com/office/2007/relationships/ui/extensibility')
-            $rel.SetAttribute('Target', 'customUI/customUI14.xml')
-            $rels.DocumentElement.AppendChild($rel) | Out-Null
-            Write-ZipText $zip '_rels/.rels' $rels.OuterXml
-        }
-    } finally {
-        $zip.Dispose()
+    # 3c. _rels/.rels にリレーションシップを追加
+    [xml]$rels = $utf8.GetString($parts['_rels/.rels'])
+    $maxId = 0
+    foreach ($r in $rels.DocumentElement.ChildNodes) {
+        if ($r.Id -match '^rId(\d+)$' -and [int]$Matches[1] -gt $maxId) { $maxId = [int]$Matches[1] }
     }
+    $rel = $rels.CreateElement('Relationship', $rels.DocumentElement.NamespaceURI)
+    $rel.SetAttribute('Id', 'rId' + ($maxId + 1))
+    $rel.SetAttribute('Type', 'http://schemas.microsoft.com/office/2007/relationships/ui/extensibility')
+    $rel.SetAttribute('Target', 'customUI/customUI14.xml')
+    $rels.DocumentElement.AppendChild($rel) | Out-Null
+    $parts['_rels/.rels'] = $utf8.GetBytes($rels.OuterXml)
+
+    # 3d. [Content_Types].xml を先頭にして書き出す
+    $names = @('[Content_Types].xml') + @($parts.Keys | Where-Object { $_ -ne '[Content_Types].xml' })
+    $tmpZip = $outPath + '.tmp'
+    $out = [System.IO.Compression.ZipFile]::Open($tmpZip, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($n in $names) {
+            $w = $out.CreateEntry($n).Open()
+            try { $w.Write($parts[$n], 0, $parts[$n].Length) } finally { $w.Close() }
+        }
+    } finally { $out.Dispose() }
+    Move-Item $tmpZip $outPath -Force
 
     Write-Host "ビルド完了: $outPath"
     Write-Host "読み込み方: PowerPoint の [ファイル] → [オプション] → [アドイン] → 管理 [PowerPoint アドイン] → [設定] → [新規追加] でこのファイルを選ぶ"

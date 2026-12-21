@@ -52,7 +52,7 @@ metadata:
 
 ```json
 {
-  "theme": {"primary": "0F2B46", "accent": "E4572E", "font": "Yu Gothic", "font_en": "Arial", "mode": "handout"},
+  "theme": {"primary": "0F2B46", "accent": "E4572E", "font": "Meiryo UI", "font_en": "Meiryo UI", "mode": "handout"},
   "footer": "資料名",
   "slides": [
     {"template": "cover", "title": "タイトル", "subtitle": "サブ", "meta": "2026-12-07"},

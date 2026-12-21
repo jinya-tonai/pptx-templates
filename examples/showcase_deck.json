@@ -2,8 +2,8 @@
  "theme": {
   "primary": "0F2B46",
   "accent": "E4572E",
-  "font": "Yu Gothic",
-  "font_en": "Arial"
+  "font": "Meiryo UI",
+  "font_en": "Meiryo UI"
  },
  "footer": "型カタログ見本（意味付きダミー）",
  "slides": [
