@@ -33,8 +33,8 @@ DEFAULT_THEME = {
     "text": "1C2733",
     "muted": "5A6B7A",
     "white": "FFFFFF",
-    "font": "Yu Gothic",
-    "font_en": "Arial",
+    "font": "Meiryo UI",
+    "font_en": "Meiryo UI",
     "mode": "handout",
 }
 
@@ -58,7 +58,7 @@ def _set_run(run, theme, size, bold, color):
     f.color.rgb = color
     # 日本語フォントは east asian typeface にも設定しないと PowerPoint で効かない
     rpr = run._r.get_or_add_rPr()
-    # 英数字は欧文フォント、和文は和文フォント（NG9・暗黙17）
+    # 英数字は欧文フォント、和文は和文フォント（既定は両方Meiryo UI。NG9・暗黙17）
     for tag, face in (("a:latin", theme.font_en), ("a:ea", theme.font), ("a:cs", theme.font_en)):
         el = rpr.find(qn(tag))
         if el is None:

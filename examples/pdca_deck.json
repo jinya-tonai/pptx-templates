@@ -1,5 +1,5 @@
 {
- "theme": {"primary": "0F2B46", "accent": "1B9AAA", "font": "Yu Gothic", "font_en": "Arial", "mode": "handout"},
+ "theme": {"primary": "0F2B46", "accent": "1B9AAA", "font": "Meiryo UI", "font_en": "Meiryo UI", "mode": "handout"},
  "footer": "PPTXテンプレート生成プラグイン 実地検証",
  "slides": [
   {"template": "cover", "title": "型とルールを溜めて、\n資料作成を速くする", "subtitle": "PPTXテンプレート生成プラグイン 実地検証レポート", "meta": "2026-12-07"},

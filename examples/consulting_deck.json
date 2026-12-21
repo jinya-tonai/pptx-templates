@@ -721,8 +721,8 @@
   "theme": {
     "accent": "C0392B",
     "accent2": "E8A33D",
-    "font": "Yu Gothic",
-    "font_en": "Arial",
+    "font": "Meiryo UI",
+    "font_en": "Meiryo UI",
     "primary": "0F2B46"
   }
 }

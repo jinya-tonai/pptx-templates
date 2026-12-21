@@ -2,7 +2,7 @@
 
 スライドの「型（テンプレート）」と「ルール」を分けて蓄積し、PowerPointで直接編集できるネイティブPPTXを生成するスキルです。
 
-> **これは完成済みスライドのテンプレート集ではありません。** AIに自由にデザインさせるためのものでもありません。AIがスライドを作るときに守るべき型とルールを明文化し、生成結果をlintで機械チェックする、「制約と検証の仕組み」です。生成されるカタログやサンプルは参照用で、そのまま完成品として使う前提ではありません（フォントは游ゴシック／Arial前提）。
+> **これは完成済みスライドのテンプレート集ではありません。** AIに自由にデザインさせるためのものでもありません。AIがスライドを作るときに守るべき型とルールを明文化し、生成結果をlintで機械チェックする、「制約と検証の仕組み」です。生成されるカタログやサンプルは参照用で、そのまま完成品として使う前提ではありません（フォントはMeiryo UI前提）。
 
 ## 何が入っているか
 
@@ -66,7 +66,7 @@ python3 scripts/build_pptx.py examples/sample_deck.json sample.pptx
 
 ```json
 {
-  "theme": {"primary": "0F2B46", "accent": "E4572E", "font": "Yu Gothic", "font_en": "Arial", "mode": "handout"},
+  "theme": {"primary": "0F2B46", "accent": "E4572E", "font": "Meiryo UI", "font_en": "Meiryo UI", "mode": "handout"},
   "footer": "資料名",
   "slides": [
     {"template": "cover", "title": "タイトル", "subtitle": "サブ", "meta": "2026-12-07"},
