@@ -15,20 +15,33 @@
 
 ## 使い方
 
-### 0. セットアップ
+### 準備
 
 ```bash
 pip install python-pptx openpyxl pillow
-# 目視確認までやる場合は LibreOffice (soffice) と pdftoppm があるとよい
 ```
 
-### 1. デッキを作る
+まずサンプルをそのまま作ってみると、動きが掴めます。
 
-作る順序は「伝えたいこと → 事実・グラフ → 見た目」です。いきなりJSONを書かず、まずスケルトン（全体の主張1行＋各ページの結論タイトル／役割／型の一覧）を文章で作り、タイトルだけ縦に読んで話が通るか確認します。
+```bash
+python3 scripts/build_pptx.py examples/sample_deck.json sample.pptx
+```
 
-型は `templates/catalog.json` から選びます。`use_when` だけでなく `avoid_when` に当てはまらないか、`must_have` を材料が満たすか、`count`（個数の目安）に収まるかを確認してください。個数が超えたら文字を小さくせず、スライド分割か型変更で吸収します。
+### 資料を作る流れ
 
-デッキJSONの最小例:
+**1. 設計図を書く**
+いきなり作り始めず、まず文章で2つだけ決めます。
+
+- 資料全体で言いたいこと（1行）
+- ページごとのタイトル一覧（タイトルは「項目名」ではなく、結論を言い切る文にする）
+
+タイトルだけを上から読んで話が通ればOKです。
+
+**2. ページごとに型を選ぶ**
+`templates/catalog.json` が型の一覧です。各型に「使う時／使わない時」が書いてあるので、それを見て選びます。項目の数が型の目安を超えたら、文字を小さくせず、ページを分けるか別の型に変えます。
+
+**3. 中身をJSONに書く**
+1ページ＝1つの型＋その中身、という形で書きます。最小の例:
 
 ```json
 {
@@ -42,46 +55,32 @@ pip install python-pptx openpyxl pillow
 }
 ```
 
-- `theme` で色とフォントを差し替えます（日本語 `font` / 英数字 `font_en`）。`mode` は配布資料前提の `"handout"`（タイトル23〜27pt・本文14pt前後）が既定、投影用は `"presentation"`（32/24/18pt目安）
-- 全スライド共通スロット: `section`（章ラベル）/ `tag`（討議用・案・参考）/ `source`（出所）/ `note`（注）/ `notes`（スピーカーノート）
-- 型ごとのスロットは catalog.json の `slots` が正本です
+- `theme` で色とフォントを変えます。`mode` は配布資料向けの `"handout"` が既定で、画面に映して発表する資料は `"presentation"`（文字が大きめになります）
+- どのページにも書ける共通項目: `section`（章の名前）/ `tag`（「討議用」などの印）/ `source`（出所）/ `note`（注釈）/ `notes`（発表者ノート）
+- 型ごとに書ける項目は、型カタログの `slots` に書いてあります
 
-生成とチェック:
+**4. チェックして、生成する**
 
 ```bash
-python3 scripts/lint_deck.py deck.json          # ルールの機械チェック
-python3 scripts/lint_text.py deck.json          # 文章点検 (yomiyasu連携)
-python3 scripts/build_pptx.py deck.json out.pptx
-python3 scripts/check_layout.py out.pptx        # 文字溢れ・重なりの検査
+python3 scripts/lint_deck.py deck.json           # 書き方のルール違反を点検
+python3 scripts/lint_text.py deck.json           # 文章の点検
+python3 scripts/build_pptx.py deck.json out.pptx # 生成
+python3 scripts/check_layout.py out.pptx         # 文字のはみ出し・重なりを点検
+```
 
-# 目視確認 (PDF化して画像で見る)
+**5. 目で見る**
+PDFにして画像で開き、崩れているページがないか確認します。
+
+```bash
 soffice --headless --convert-to pdf out.pptx --outdir /tmp
 pdftoppm -png -r 80 /tmp/out.pdf /tmp/slide
 ```
 
-### 2. コンサル任意機能（判断資料・調査資料だけ）
+### その他の使い方
 
-数字の厳密さが要る資料では、データ台帳・出典Excel・Ghost・監査などの任意機能が使えます。通常資料に強制はしません。詳細は [references/consulting-mode.md](references/consulting-mode.md)。
-
-```bash
-python3 scripts/build_pptx.py examples/consulting_deck.json consulting.pptx \
-  --sources-out consulting-sources.xlsx --strict
-```
-
-### 3. マクロで既存の資料を整形する
-
-生成ではなく「手で作った資料・他人の資料をルールに寄せたい」ときは、PowerPoint VBAマクロ集が使えます。
-
-1. 対象資料をPowerPointで開き、先に保存する
-2. Alt+F11 →［ファイル］→［ファイルのインポート］で `macros/PptxRules.bas` を取り込む（リポジトリ版はUTF-8なので、日本語Windowsでインポートする場合はShift_JISに変換するか、標準モジュールへ直接貼り付ける）
-3. Alt+F8 から実行（`ApplyAllFormatting` が一括版）
-
-マクロ一覧と対応ルール、注意点は [macros/README.md](macros/README.md) を参照してください。
-
-### 4. 型・ルールを増やす
-
-育てる前提のスキルです。参考スライドや新しい知見を渡されたら、型／既存型の変種／ルール／蓄積不要に仕分け、出典付きで追加します。手順は [references/adding-templates.md](references/adding-templates.md)。
-新しい型を増やすときは、型のカテゴリに対応する `scripts/pptx_build/renderers_*.py` に描画関数を書き、`scripts/pptx_build/engine.py` の一覧に登録します。
+- **数字の厳密さが要る資料**（判断資料・調査資料）: 出典の一覧表（Excel）を一緒に出すなどの追加機能があります。通常の資料では使いません。[references/consulting-mode.md](references/consulting-mode.md)
+- **手で作った資料を整形したい**: 生成ではなく整形なら、PowerPoint用マクロ集があります。開いた資料にルールを一括適用できます。[macros/README.md](macros/README.md)
+- **型やルールを増やしたい**: 参考スライドや新しい知見は、型／型の変種／ルール／追加しない、のどれかに仕分けて出典付きで足します。手順は [references/adding-templates.md](references/adding-templates.md)
 
 ## リポジトリ構成
 
