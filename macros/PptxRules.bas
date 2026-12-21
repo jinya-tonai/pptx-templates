@@ -68,8 +68,10 @@ Public Sub UnifyFonts()
             End If
             If shp.HasTable = msoTrue Then FormatTableText shp.Table
             If shp.HasChart = msoTrue Then
+                On Error Resume Next
                 shp.Chart.ChartArea.Font.NameFarEast = FONT_JP
                 shp.Chart.ChartArea.Font.Name = FONT_EN
+                On Error GoTo 0
             End If
         Next shp
     Next sld
@@ -117,13 +119,14 @@ End Sub
 
 ' ---------------------------------------------------------------------
 ' H.1 数値と単位の間に半角スペースを入れる (例: 30kg -> 30 kg)
-'     対象単位は下のリストのみ。% や 歳 など付けない慣習のものは対象外。
+'     対象は lint_deck.py と同じ物理単位のみ。円・人・% など付けない
+'     慣習のものは対象外 (入れてはいけないので広げない)。
 ' ---------------------------------------------------------------------
 Public Sub FixUnitSpacing()
     Dim re As Object
     Set re = CreateObject("VBScript.RegExp")
     re.Global = True
-    re.Pattern = "([0-9])(kg|mg|km|cm|mm|mL|円|人|件|台|名|社|pt)(?![a-zA-Z])"
+    re.Pattern = "([0-9])(kg|mg|ml|mL|cm|mm|km|g|m)(?![a-zA-Z])"
     Dim sld As Slide, shp As Shape, i As Long
     Dim para As TextRange
     For Each sld In ActivePresentation.Slides

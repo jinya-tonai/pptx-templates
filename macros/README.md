@@ -13,7 +13,7 @@
 | `UnifyFonts` | E.5/E.6/NG9 | 和文=Yu Gothic、欧文=Arial に統一（表・グラフ内も含む） |
 | `RemoveBulletPeriods` | C.1 | 段落末尾の句点「。」を除去 |
 | `RemoveUnderlines` | D.6 | 全テキストの下線を除去 |
-| `FixUnitSpacing` | H.1 | 数値と単位（kg/km/円/人/件/pt等）の間に半角スペースを挿入 |
+| `FixUnitSpacing` | H.1 | 数値と物理単位（kg/mg/km/cm/mm/mL/g/m）の間に半角スペースを挿入（lint_deck.py と同じ対象範囲。円・人・%は対象外） |
 | `FormatCharts` | F.2/F.5/F.6/F.15 | グラフタイトル削除、目盛線オフ、値軸の桁区切り（100%積み上げは0%表示）、棒の間隔90%、積み上げは重なり100%＋内訳ラベル（白11pt）、棒系は値軸0開始 |
 | `StampFooter` | I節 | 全スライドの左下にフッター文、右下にページ番号をスタンプ（二重付与防止付き） |
 
