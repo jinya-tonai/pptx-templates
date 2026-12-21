@@ -261,6 +261,20 @@ Public Sub StampFooter()
 End Sub
 
 ' ---------------------------------------------------------------------
+' 切り分け用: 2枚目の2つ目の図形をグラフとみなし、種類と系列数を表示して
+' 1つ目の系列にだけデータラベルを付けてみる (動作確認用)
+' ---------------------------------------------------------------------
+Public Sub TestLabels()
+    Dim cht As Chart
+    Set cht = ActivePresentation.Slides(2).Shapes(2).Chart
+    MsgBox "ChartType=" & cht.ChartType & " / 系列数=" & cht.SeriesCollection.Count
+    Dim ser As Series
+    Set ser = cht.SeriesCollection(1)
+    ser.HasDataLabels = True
+    MsgBox "ラベル表示を設定しました"
+End Sub
+
+' ---------------------------------------------------------------------
 ' 共通: グループ図形の中まで再帰で拾う
 ' ---------------------------------------------------------------------
 Private Function AllShapes(ByVal sld As Slide) As Collection
