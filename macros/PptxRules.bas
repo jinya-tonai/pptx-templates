@@ -18,8 +18,19 @@ Private Const FONT_EN As String = "Arial"       ' E.5/NG9 欧文フォント
 Private Const LINE_SPACING As Single = 1.25     ' E.8 行間 1.2-1.3 の中央
 Private Const GAP_WIDTH As Long = 90            ' F.15 要素の間隔 90%
 
+' グラフの種類・軸・ラベル位置は、環境によって名前付き定数が使えない
+' ことがあるため、数値で持つ (XlChartType / XlAxisType / XlDataLabelPosition)
+Private Const CT_COL_CLUSTERED As Long = 51     ' xlColumnClustered
+Private Const CT_COL_STACKED As Long = 52       ' xlColumnStacked
+Private Const CT_COL_STACKED100 As Long = 53    ' xlColumnStacked100
+Private Const CT_BAR_CLUSTERED As Long = 57     ' xlBarClustered
+Private Const CT_BAR_STACKED As Long = 58       ' xlBarStacked
+Private Const CT_BAR_STACKED100 As Long = 59    ' xlBarStacked100
+Private Const AXIS_VALUE As Long = 2            ' xlValue
+Private Const LBL_INSIDE_END As Long = 3        ' xlLabelPositionInsideEnd
+
 ' ---------------------------------------------------------------------
-' まとめ実行: テキスト整形 + フォント + 句点 + 下線 + グラフ整形
+' まとめ実行: 行間 + フォント + 句点 + 下線 + 単位スペース + グラフ整形
 ' ---------------------------------------------------------------------
 Public Sub ApplyAllFormatting()
     If MsgBox("アクティブな資料全体に整形を適用します。保存は済んでいますか?", _
@@ -28,6 +39,7 @@ Public Sub ApplyAllFormatting()
     UnifyFonts
     RemoveBulletPeriods
     RemoveUnderlines
+    FixUnitSpacing
     FormatCharts
     MsgBox "整形が終わりました。", vbInformation, "PptxRules"
 End Sub
@@ -167,13 +179,13 @@ End Sub
 Private Sub FormatOneChart(ByVal cht As Chart)
     On Error Resume Next
     Dim isPercentStack As Boolean, isStacked As Boolean, isBar As Boolean
-    isPercentStack = (cht.ChartType = xlColumnStacked100) Or (cht.ChartType = xlBarStacked100)
-    isStacked = isPercentStack Or (cht.ChartType = xlColumnStacked) Or (cht.ChartType = xlBarStacked)
-    isBar = isStacked Or (cht.ChartType = xlColumnClustered) Or (cht.ChartType = xlBarClustered)
+    isPercentStack = (cht.ChartType = CT_COL_STACKED100) Or (cht.ChartType = CT_BAR_STACKED100)
+    isStacked = isPercentStack Or (cht.ChartType = CT_COL_STACKED) Or (cht.ChartType = CT_BAR_STACKED)
+    isBar = isStacked Or (cht.ChartType = CT_COL_CLUSTERED) Or (cht.ChartType = CT_BAR_CLUSTERED)
 
     cht.HasTitle = False
 
-    With cht.Axes(xlValue)
+    With cht.Axes(AXIS_VALUE)
         .HasMajorGridlines = False
         If isPercentStack Then
             .TickLabels.NumberFormat = "0%"
@@ -195,7 +207,7 @@ Private Sub FormatOneChart(ByVal cht As Chart)
         For Each ser In cht.SeriesCollection
             ser.HasDataLabels = True
             With ser.DataLabels
-                .Position = xlLabelPositionInsideEnd
+                .Position = LBL_INSIDE_END
                 .NumberFormat = "#,##0"
                 .Font.Size = 11
                 .Font.Color.RGB = RGB(255, 255, 255)
