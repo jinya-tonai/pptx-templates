@@ -203,16 +203,28 @@ Private Sub FormatOneChart(ByVal cht As Chart)
     End If
 
     If isStacked Then
-        Dim ser As Series
-        For Each ser In cht.SeriesCollection
+        ' 系列を For Each で回すと実行時エラー13 (型が一致しません) に
+        ' なる環境があるため、番号で回す (2026-12-21 実機で確認)
+        Dim ser As Series, si As Long
+        For si = 1 To cht.SeriesCollection.Count
+            Set ser = cht.SeriesCollection(si)
             ser.HasDataLabels = True
             With ser.DataLabels
+                ' HasDataLabels だけでは値表示が有効にならない環境があるため明示する
+                .ShowValue = True
+                .ShowCategoryName = False
+                .ShowSeriesName = False
+                .ShowPercentage = False
                 .Position = LBL_INSIDE_END
-                .NumberFormat = "#,##0"
+                If isPercentStack Then
+                    .NumberFormat = "0%"
+                Else
+                    .NumberFormat = "#,##0"
+                End If
                 .Font.Size = 11
                 .Font.Color.RGB = RGB(255, 255, 255)
             End With
-        Next ser
+        Next si
     End If
     On Error GoTo 0
 End Sub
@@ -261,17 +273,19 @@ Public Sub StampFooter()
 End Sub
 
 ' ---------------------------------------------------------------------
-' 切り分け用: 2枚目の2つ目の図形をグラフとみなし、種類と系列数を表示して
-' 1つ目の系列にだけデータラベルを付けてみる (動作確認用)
+' 切り分け用: 2枚目の1つ目の図形 (積み上げ棒) をグラフとみなし、
+' 種類と系列数を表示して全系列にデータラベルを付けてみる (動作確認用)
 ' ---------------------------------------------------------------------
 Public Sub TestLabels()
     Dim cht As Chart
     Set cht = ActivePresentation.Slides(2).Shapes(1).Chart
     MsgBox "ChartType=" & cht.ChartType & " / 系列数=" & cht.SeriesCollection.Count
-    Dim ser As Series
-    For Each ser In cht.SeriesCollection
+    Dim ser As Series, si As Long
+    For si = 1 To cht.SeriesCollection.Count
+        Set ser = cht.SeriesCollection(si)
         ser.HasDataLabels = True
-    Next ser
+        ser.DataLabels.ShowValue = True
+    Next si
     MsgBox "ラベル表示を設定しました"
 End Sub
 
