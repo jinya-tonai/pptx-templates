@@ -290,6 +290,21 @@ Public Sub TestLabels()
 End Sub
 
 ' ---------------------------------------------------------------------
+' 切り分け用: 1枚目の「高さは120cmです」の段落に対して、単位スペースの
+' 正規表現がどう判定するかをメッセージで表示する (動作確認用)
+' ---------------------------------------------------------------------
+Public Sub TestUnit()
+    Dim para As TextRange
+    Set para = ActivePresentation.Slides(1).Shapes(1).TextFrame.TextRange.Paragraphs(5)
+    Dim t As String: t = para.Text
+    Dim re As Object: Set re = CreateObject("VBScript.RegExp")
+    re.Global = True
+    re.Pattern = "([0-9])(kg|mg|ml|mL|cm|mm|km|g|m)(?![a-zA-Z])"
+    MsgBox "text=[" & t & "] len=" & Len(t) & " test=" & re.Test(t) & _
+           " -> [" & re.Replace(t, "$1 $2") & "]"
+End Sub
+
+' ---------------------------------------------------------------------
 ' 共通: グループ図形の中まで再帰で拾う
 ' ---------------------------------------------------------------------
 Private Function AllShapes(ByVal sld As Slide) As Collection
