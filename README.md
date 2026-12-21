@@ -97,10 +97,20 @@ soffice --headless --convert-to pdf out.pptx --outdir /tmp
 pdftoppm -png -r 80 /tmp/out.pdf /tmp/slide
 ```
 
+### マクロで整形する（手で作った資料向け）
+
+生成ではなく整形なら、PowerPoint用マクロ集（`macros/PptxRules.bas`）があります。手で作った資料や他人が作った資料を開いて実行すると、行間・フォント・句点・単位スペース・グラフの見た目をルールに合わせて一括で整えます。
+
+1. 対象の資料をPowerPointで開き、**先に保存する**（マクロの処理はCtrl+Zで完全には戻らない）
+2. Alt+F11 でVBAエディタを開く
+3. ［ファイル］→［ファイルのインポート］で `macros/PptxRules.bas` を取り込む（日本語WindowsのVBAエディタでは、先にShift_JISへ変換してから取り込むこと。変換しないとコメントが文字化けする。標準モジュールへ直接貼り付ける場合は不要）
+4. Alt+F8 でマクロ一覧を開き、実行したいものを選ぶ。通常は `ApplyAllFormatting`（整形を一括実行）だけで足りる
+
+マクロは8本あり、行間だけ・フォントだけ、のように個別にも実行できます。一覧と注意事項は [macros/README.md](macros/README.md) を参照。
+
 ### その他の使い方
 
 - **数字の厳密さが要る資料**（判断資料・調査資料）: 出典の一覧表（Excel）を一緒に出すなどの追加機能があります。通常の資料では使いません。[references/consulting-mode.md](references/consulting-mode.md)
-- **手で作った資料を整形したい**: 生成ではなく整形なら、PowerPoint用マクロ集があります。開いた資料にルールを一括適用できます。[macros/README.md](macros/README.md)
 - **型やルールを増やしたい**: 参考スライドや新しい知見は、型／型の変種／ルール／追加しない、のどれかに仕分けて出典付きで足します。手順は [references/adding-templates.md](references/adding-templates.md)
 
 ## リポジトリ構成
