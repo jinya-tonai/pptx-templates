@@ -257,7 +257,7 @@
     "series": "{name,values[]}",
     "highlight": "任意・注目カテゴリindex",
     "annotation": "任意・差の札",
-    "labels": "任意・データラベル（既定OFF）"
+    "labels": "任意・データラベル（既定ON。falseで消す）"
    },
    "sources": [
     "既存",
