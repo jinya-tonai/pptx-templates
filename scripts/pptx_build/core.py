@@ -148,10 +148,11 @@ def header(slide, theme, data):
 def footer(slide, theme, deck, page, data=None):
     data = data or {}
     lines = []
-    if data.get("note"):
-        lines.append(f"注：{data['note']}")
-    if data.get("source"):
-        lines.append(f"出所：{data['source']}")
+    # 入力に「注：」「出所：」が付いていても二重にしない
+    for key, label in (("note", "注"), ("source", "出所")):
+        text = str(data.get(key, "")).strip()
+        if text:
+            lines.append(text if text.startswith((label + "：", label + ":")) else f"{label}：{text}")
     if lines:
         add_text(slide, theme, MARGIN, H - 0.78, 9.5, 0.62, "\n".join(lines),
                  size=10, color=theme.c["muted"], line_spacing=1.25)

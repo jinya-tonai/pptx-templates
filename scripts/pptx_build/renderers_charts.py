@@ -94,21 +94,29 @@ def render_bar_chart(slide, theme, data, deck, page):
         chart.plots[0].gap_width = 90
     except Exception:
         pass
-    if data.get("labels"):
+    # 値はデータラベルで直接示す（RULES.md F.3・F.5）。消すときだけ labels:false
+    if data.get("labels", True):
         try:
             plot = chart.plots[0]
             plot.has_data_labels = True
             dl = plot.data_labels
             dl.number_format = "#,##0"
             dl.number_format_is_linked = False
-            dl.font.size = Pt(11)
+            dl.font.size = Pt(12)
             dl.font.name = theme.font
             dl.position = XL_LABEL_POSITION.OUTSIDE_END
         except Exception:
             pass
-    if data.get("note"):
-        add_text(slide, theme, MARGIN, H - 0.85, CONTENT_W, 0.4, data["note"],
-                 size=11.5, color=theme.c["muted"])
+    # 注目カテゴリだけ主役色、ほかは薄いグレー（RULES.md D.2・F.1）。系列が1つのときだけ
+    hi = data.get("highlight")
+    if isinstance(hi, str) and hi in data["categories"]:
+        hi = data["categories"].index(hi)
+    if isinstance(hi, int) and len(data["series"]) == 1 and 0 <= hi < len(data["categories"]):
+        for i in range(len(data["categories"])):
+            pt = chart.series[0].points[i]
+            pt.format.fill.solid()
+            pt.format.fill.fore_color.rgb = theme.c["accent"] if i == hi else rgb("C5CCD3")
+    # note は共通フッター（注：）が描くので、ここでは描かない（二重に重なっていた）
 
 def render_survey_voices(slide, theme, data, deck, page):
     y = header(slide, theme, data)

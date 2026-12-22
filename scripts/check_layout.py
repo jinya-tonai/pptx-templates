@@ -88,17 +88,21 @@ def est_lines(text, width_in, size_pt, bold=False):
 
 
 def last_line_chars(text, width_in, size_pt, bold=False):
-    """折り返した最終行の文字数（泣き別れ検出用）。1行に収まるときは None。"""
+    """段落ごとに折り返した最終行の文字数の最小値（泣き別れ検出用）。折り返しがなければ None。"""
     font = _font(size_pt, bold)
-    per_line_w = width_in * 72 * 4 if font else width_in / (size_pt / 72)
-    cur, lines = "", 0
-    for char in text.replace("\n", ""):
-        w = font.getlength(cur + char) if font else sum(1.0 if ord(c) > 0x2E7F else 0.55 for c in cur + char)
-        if cur and w > per_line_w:
-            lines, cur = lines + 1, char
-        else:
-            cur += char
-    return len(cur) if lines else None
+    limit = width_in * 72 * 4 if font else width_in / (size_pt / 72)
+    tails = []
+    for para in text.split("\n"):
+        cur, wrapped = "", False
+        for char in para:
+            w = font.getlength(cur + char) if font else sum(1.0 if ord(c) > 0x2E7F else 0.55 for c in cur + char)
+            if cur and w > limit:
+                wrapped, cur = True, char
+            else:
+                cur += char
+        if wrapped:
+            tails.append(len(cur))
+    return min(tails) if tails else None
 
 
 def check(path, forbid=()):
@@ -141,9 +145,10 @@ def check(path, forbid=()):
                                     f"「{text[:24]}…」必要{need:.1f}in / 枠{h:.1f}in"
                                     f"（約{cut}字削るか分割する）")
                 # タイトル級の文字で、折り返した最終行が3字以下（泣き別れ）なら警告（RULES.md N.2.13）
-                if size >= 20:
+                # 本文級（14pt以上）は最終行2字以下、タイトル級（20pt以上）は3字以下を泣き別れとする
+                if size >= 14:
                     tail = last_line_chars(text, w - 0.15, size, bold)
-                    if tail is not None and tail <= 3:
+                    if tail is not None and tail <= (3 if size >= 20 else 2):
                         warnings.append(f"p.{idx} 折り返しの最終行が{tail}字だけ（泣き別れ）"
                                         f"「{text[:24]}…」。意味の切れ目で改行するか短くする")
                 # 注・出所・ページ番号らしい小さい文字は許す。本文級の長文だけ警告。
