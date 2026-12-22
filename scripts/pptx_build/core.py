@@ -84,6 +84,8 @@ def add_text(slide, theme, x, y, w, h, text, size=16, bold=False, color=None,
     return box
 
 def add_rect(slide, theme, x, y, w, h, fill, rounded=False, line=None):
+    # RULES.md N.5.1: 角丸は高さ0.4in未満の小さなピルだけ。それ以外は直角にする
+    rounded = rounded and h < 0.4
     shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
     sp = slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
     if rounded:
@@ -140,10 +142,7 @@ def header(slide, theme, data):
     rule_y = 1.28 if lines == 1 else 1.7
     add_rect(slide, theme, MARGIN, rule_y, CONTENT_W, 0.022, theme.c["primary"])
     y = rule_y + 0.14
-    if data.get("message"):
-        add_text(slide, theme, MARGIN + 0.28, y, CONTENT_W - 0.3, 0.45,
-                 data["message"], size=15, color=theme.c["muted"])
-        y += 0.55
+    # data["message"]（タイトル直下の説明行）は RULES.md N.3 により描画しない。lint_deck が警告する
     return y + 0.15
 
 def footer(slide, theme, deck, page, data=None):
@@ -186,14 +185,34 @@ def bullet_block(slide, theme, x, y, w, bullets, gap=0.28, head_size=17, body_si
         cy += gap
     return cy
 
-def _style_cell(cell, theme, text, size, bold, color, fill, align=PP_ALIGN.LEFT):
+def _style_cell(cell, theme, text, size, bold, color, fill, align=PP_ALIGN.LEFT, rule=None):
+    """fill=None で塗りなし。rule=(色, pt) で下罫線だけ引く（RULES.md N.6）。"""
     cell.vertical_anchor = MSO_ANCHOR.MIDDLE
     cell.margin_left = Inches(0.16)
     cell.margin_right = Inches(0.12)
     cell.margin_top = Inches(0.04)
     cell.margin_bottom = Inches(0.04)
-    cell.fill.solid()
-    cell.fill.fore_color.rgb = fill
+    if fill is None:
+        cell.fill.background()
+    else:
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = fill
+    if rule is not None or fill is None:
+        from lxml import etree
+        from pptx.oxml.ns import qn
+        tcPr = cell._tc.get_or_add_tcPr()
+        for i, tag in enumerate(("a:lnL", "a:lnR", "a:lnT", "a:lnB")):
+            for old in tcPr.findall(qn(tag)):
+                tcPr.remove(old)
+            ln = etree.Element(qn(tag))
+            if tag == "a:lnB" and rule is not None:
+                ln.set("w", str(int(rule[1] * 12700)))
+                sf = etree.SubElement(ln, qn("a:solidFill"))
+                etree.SubElement(sf, qn("a:srgbClr")).set("val", str(rule[0]))
+            else:
+                ln.set("w", "0")
+                etree.SubElement(ln, qn("a:noFill"))
+            tcPr.insert(i, ln)
     tf = cell.text_frame
     tf.word_wrap = True
     tf.text = ""

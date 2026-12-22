@@ -326,6 +326,11 @@ def lint(deck):
             warnings.append(f"p.{idx} リード文がp.{seen[title]}と同じ。ページごとに主張を変える")
         else:
             seen[title] = idx
+    # タイトル直下の説明行（message）は描画しない（RULES.md N.3）
+    for idx, slide in enumerate(slides, start=1):
+        if slide.get("message"):
+            warnings.append(f"p.{idx} message（タイトル直下の説明行）は描画されない。"
+                            "意味合いはタイトルか右カラムに書く（RULES.md N.3）")
     # 同じ型を3枚以上続けない
     run = 1
     for i in range(1, len(slides)):

@@ -101,7 +101,7 @@
    "count": "箇条書き3〜5点",
    "slots": {
     "title": "必須",
-    "message": "任意",
+    "message": "任意・非推奨（RULES.md N.3。描画されない）",
     "bullets": "必須・{head,body}配列（3〜5）"
    },
    "sources": [
